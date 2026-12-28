@@ -13,11 +13,13 @@
 .sideHead h2{font-size:19px;line-height:1.2}.sideHead span{white-space:nowrap}.rank .progress{min-width:42px}.results .resultlist time{font-size:11px}.top .actions{flex-wrap:nowrap}.results .resultlist li{grid-template-columns:42px 25px minmax(0,1fr) auto}@media(max-width:750px){.brand h1 span{display:none}.actions{gap:3px}.actions button{font-size:9px;padding:7px}.sideHead h2{font-size:13px}.sideHead span{font-size:10px}.rank .progress{min-width:27px}.resultlist li{grid-template-columns:30px 20px minmax(0,1fr)!important}.resultlist li time{grid-column:3}}
 
 .team .marble,.marble{overflow:hidden}.marble img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.team input:not([type=file]){flex:1;min-width:0}.iconPicker{position:relative;flex:none;display:flex;align-items:center;justify-content:center;padding:5px 8px;white-space:nowrap;border:1px solid #4b7167;border-radius:6px;color:#d4f0e2;background:#254a40;font-size:11px;font-weight:800;cursor:pointer}.iconPicker:hover,.iconPicker:focus-within{background:#37675b;outline:1px solid #91ead4}.team .iconPicker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}.iconClear{flex:none;padding:3px 7px;background:#573837;border:1px solid #90645e;border-radius:5px;color:#ffe2d9;font-size:15px;line-height:1.2}.leaderBadge{--leader:#ffce74;position:absolute;right:18px;top:73px;max-width:min(48%,300px);padding:8px 14px 9px;text-align:right;pointer-events:none;background:linear-gradient(90deg,#0b202044,#0b2020d9);border-right:3px solid var(--leader);border-radius:7px;box-shadow:0 0 23px #0003;animation:leaderPop .5s cubic-bezier(.19,1.3,.4,1);transform-origin:right center}.leaderBadge[hidden]{display:none}.leaderBadge small{display:block;font-size:10px;font-weight:950;letter-spacing:.10em;color:var(--leader)}.leaderBadge strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,2.2vw,26px);color:#fff;font-weight:950}.winnerIcon .marble{width:60px;height:60px;font-size:26px;margin-top:10px}@keyframes leaderPop{0%{transform:scale(.55);opacity:0}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}@media(max-width:750px){.leaderBadge{right:8px;top:43px;max-width:61%;padding:5px 8px}.leaderBadge small{font-size:8px}.leaderBadge strong{font-size:13px}.iconPicker{padding:5px 7px}}
+
+.goalFeed{position:absolute;right:18px;bottom:58px;width:min(300px,36%);display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:4}.goalFeed[hidden]{display:none}.goalNotice{display:flex;align-items:center;gap:8px;padding:8px 11px;border-left:4px solid var(--goal-color);border-radius:8px;background:#102b26ef;box-shadow:0 6px 20px #0007;font-size:12px;animation:goalIn .35s cubic-bezier(.2,.9,.3,1.25)}.goalNotice.winning{background:linear-gradient(105deg,#755226,#352b1b);border-color:#ffdc8a}.goalNotice div{display:flex;flex:1;min-width:0;flex-direction:column}.goalNotice strong{font-size:16px;color:#ffe3a1;white-space:nowrap}.goalNotice span:not(.marble){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4fff4}.goalNotice time{font-size:11px;color:#c3dbd0;font-variant-numeric:tabular-nums}.rank.done .progress{font-size:11px;color:#ffdd85;font-weight:900}@keyframes goalIn{from{transform:translateX(25px) scale(.8);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}@media(max-width:750px){.goalFeed{right:7px;bottom:52px;width:min(170px,53%);gap:4px}.goalNotice{padding:5px;gap:4px}.goalNotice strong{font-size:12px}.goalNotice time{display:none}.rank.done .progress{font-size:9px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.2</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SE ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.3</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SE ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
 <main class="main">
 <section class="arena" id="arena" aria-label="ビー玉レースコース">
 <canvas id="canvas"></canvas>
@@ -25,9 +27,10 @@
 <div class="zoneTag"><small id="zoneNum">START GATE</small><strong id="zoneName">スタート地点</strong></div><div class="cameraTag" id="cameraTag">AUTO CAMERA</div>
 <div class="leaderBadge" id="leaderBadge" hidden><small id="leaderLabel">LIVE LEADER / 暫定1位</small><strong id="leaderName"></strong></div>
 <div class="countdown" id="countdown" hidden><b id="countText">3</b></div>
-<div class="finishToast" id="finishToast" hidden><small id="finishLabel">1st FINISH</small><strong id="finishName"></strong></div>
-<div class="overlay" id="setup"><section class="panel" aria-labelledby="setupTitle"><div class="eyebrow">PRESENTATION ORDER DRAW</div><h2 id="setupTitle">発表順を、<br>レースで決めよう。</h2><p>障害物と滑走路を駆け抜け、そのまま3D渦巻きへ！ 最初に中央の穴へ入ったチームが1位になります。</p><div class="setuphead"><div class="fieldlabel">チーム名・アイコン画像</div><div class="count"><button id="minus" aria-label="チーム数を減らす">−</button><output id="count">6</output><button id="plus" aria-label="チーム数を増やす">+</button></div></div><div class="teams" id="teamFields"></div><footer><button class="secondary" id="clearNames">名前を初期化</button><button id="startBtn" class="primary">レーススタート ▶</button></footer><div class="hint">画像は各チームの「画像」から選択できます（この端末に保存）。2〜24チーム対応。各ビー玉の重さは同じで、スタート位置と初速は毎回ランダムです。停止したビー玉には共通の救済処理が働きます。到着した玉からすぐに3Dのすり鉢へ入り、先に入った玉も後続を待たず旋回します。入場速度が渦巻きの動きに影響します。</div></section></div>
-<div class="overlay" id="resultOverlay" hidden><section class="panel results" aria-labelledby="resultsTitle"><div class="eyebrow">RACE COMPLETE</div><h2 id="resultsTitle">発表順 決定！</h2><div class="winner"><div class="crown">✦ RACE WINNER ✦</div><div id="winnerIcon" class="winnerIcon"></div><strong id="winnerName"></strong><span id="winnerTime"></span></div><div class="resultNote">ゴールした順 ＝ 発表順</div><ol class="resultlist" id="resultList"></ol><footer><button class="secondary" id="copyBtn">順位をコピー</button><button class="secondary" id="retryBtn">同じチームで再戦</button><button class="primary" id="newBtn">チーム設定へ</button></footer></section></div>
+<div class="finishToast" id="finishToast" hidden><small id="finishLabel">1位 ゴール！</small><strong id="finishName"></strong></div>
+<div class="goalFeed" id="goalFeed" aria-live="polite" aria-label="ゴール速報" hidden></div>
+<div class="overlay" id="setup"><section class="panel" aria-labelledby="setupTitle"><div class="eyebrow">PRESENTATION ORDER DRAW</div><h2 id="setupTitle">発表順を、<br>レースで決めよう。</h2><p>障害物と滑走路を駆け抜け、そのまま3D渦巻きへ！ 中央の穴に入ればゴール！ 最初にゴールしたチームが1位となり、以降はゴール順に順位が決まります。</p><div class="setuphead"><div class="fieldlabel">チーム名・アイコン画像</div><div class="count"><button id="minus" aria-label="チーム数を減らす">−</button><output id="count">6</output><button id="plus" aria-label="チーム数を増やす">+</button></div></div><div class="teams" id="teamFields"></div><footer><button class="secondary" id="clearNames">名前を初期化</button><button id="startBtn" class="primary">レーススタート ▶</button></footer><div class="hint">画像は各チームの「画像」から選択できます（この端末に保存）。2〜24チーム対応。各ビー玉の重さは同じで、スタート位置と初速は毎回ランダムです。停止したビー玉には共通の救済処理が働きます。到着した玉からすぐに3Dのすり鉢へ入り、先に入った玉も後続を待たず旋回します。入場速度が渦巻きの動きに影響します。</div></section></div>
+<div class="overlay" id="resultOverlay" hidden><section class="panel results" aria-labelledby="resultsTitle"><div class="eyebrow">RACE COMPLETE</div><h2 id="resultsTitle">発表順 決定！</h2><div class="winner"><div class="crown">✦ RACE WINNER ✦</div><div id="winnerIcon" class="winnerIcon"></div><strong id="winnerName"></strong><span id="winnerTime"></span></div><div class="resultNote">1位からゴール順に発表</div><ol class="resultlist" id="resultList"></ol><footer><button class="secondary" id="copyBtn">順位をコピー</button><button class="secondary" id="retryBtn">同じチームで再戦</button><button class="primary" id="newBtn">チーム設定へ</button></footer></section></div>
 </section>
 <aside class="side"><div class="sideHead"><div><small>LIVE STANDINGS</small><h2 id="rankHeading">前半レース順位</h2></div><span id="finishCount">0 / 6 到着</span></div><ol class="leaderboard" id="leaderboard"></ol><div class="sideFoot"><span>レース進行</span><b id="sideStatus">開始待ち</b></div></aside>
 </main>
@@ -35,7 +38,7 @@
 </div><div id="toast" class="toast" role="status" hidden></div>
 <script>
 'use strict';
-// v3.2: finish-order racing, rolling slopes, custom team icons and leader backdrop.
+// v3.3: finish-order racing, rolling slopes, custom team icons and leader backdrop.
 // No external assets, libraries or servers are needed.
 const W=760, FINISH=11770, R=15, DT=1/120, G=740, MAX=700, BR=330, HOLE=36, CUPY=FINISH+315, DEPTH=146, BOWL_G=1030;
 const TAU=Math.PI*2;
@@ -78,7 +81,7 @@ const COURSE=makeCourse();
 function segments(o,t){const result=[];for(let i=0;i<o.arms;i++){let a=o.angle+o.omega*t+i*Math.PI/o.arms,dx=Math.cos(a),dy=Math.sin(a),half=o.len/2;if(o.type==='gate'){for(const [from,to] of [[-half,-75],[75,half]])result.push({ax:o.x+dx*from,ay:o.y+dy*from,bx:o.x+dx*to,by:o.y+dy*to});}else result.push({ax:o.x-dx*half,ay:o.y-dy*half,bx:o.x+dx*half,by:o.y+dy*half});}return result}
 function makeRace(names,rng=rand){
  const cols=Math.min(names.length,12),slots=shuffle(Array.from({length:names.length},(_,i)=>i),rng);
- return {time:0,bowlTime:0,balls:names.map((name,i)=>{const s=slots[i];return {id:i,name,color:COLORS[i],x:W/2+(s%cols-(cols-1)/2)*49,y:140+Math.floor(s/cols)*42,vx:(rng()-.5)*135,vy:rng()*22,r:R,arrived:false,arrival:0,arrivalRank:0,done:false,finish:0,rank:0,trail:[],spiralTrail:[],bestY:0,stall:0,phase:0,boost:0,hitAt:-100,bx:0,by:0,bvx:0,bvy:0,bz:0,bvz:0,bowlAge:0,entryX:0,entryAt:0,landingShown:false,dropRadius:0,onRamp:false,rollTime:0,rollDistance:0}}),arrivals:[],falls:[],order:[],rng,events:[],cooldowns:{},bowlReady:false,bowlStartTime:0};
+ return {time:0,bowlTime:0,balls:names.map((name,i)=>{const s=slots[i];return {id:i,name,color:COLORS[i],x:W/2+(s%cols-(cols-1)/2)*49,y:140+Math.floor(s/cols)*42,vx:(rng()-.5)*135,vy:rng()*22,r:R,arrived:false,arrival:0,arrivalRank:0,done:false,finish:0,rank:0,trail:[],spiralTrail:[],bestY:0,stall:0,phase:0,boost:0,hitAt:-100,bx:0,by:0,bvx:0,bvy:0,bz:0,bvz:0,bowlAge:0,entryX:0,entryAt:0,landingShown:false,dropRadius:0,onRamp:false,rollTime:0,rollDistance:0}}),arrivals:[],goals:[],order:[],rng,events:[],cooldowns:{},bowlReady:false,bowlStartTime:0};
 }
 function bounce(b,nx,ny,penetration,ovx=0,ovy=0,e=.72,friction=.035){
  b.x+=nx*(penetration+.05);b.y+=ny*(penetration+.05);
@@ -186,10 +189,10 @@ function stepBowl(race,dt=DT){
  syncZ(a);syncZ(b);
  }
  crossed.sort((a,b)=>a.time-b.time||a.b.id-b.b.id);
- for(const {b,time} of crossed){b.done=true;b.finish=time;b.rank=race.falls.length+1;b.dropRadius=Math.hypot(b.bx,b.by);race.falls.push(b)}
- race.order=[...race.falls];return crossed.map(c=>c.b);
+ for(const {b,time} of crossed){b.done=true;b.finish=time;b.rank=race.goals.length+1;b.dropRadius=Math.hypot(b.bx,b.by);race.goals.push(b)}
+ race.order=[...race.goals];return crossed.map(c=>c.b);
 }
-function stepGame(race,dt=DT){const arrivals=stepRace(race,dt),drops=stepBowl(race,dt);return {arrivals,drops}}
+function stepGame(race,dt=DT){const arrivals=stepRace(race,dt),goals=stepBowl(race,dt);return {arrivals,goals}}
 if(typeof module!=='undefined'&&module.exports)module.exports={makeRace,stepRace,stepBowl,stepGame,COURSE,FINISH,W,DT,BR,HOLE,surfaceHeight,slope};
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
@@ -236,7 +239,7 @@ function renderTeams(){const box=$('teamFields');box.replaceChildren();names.for
 function save(){try{localStorage.setItem('marble-race-2026',JSON.stringify(names))}catch{}}
 function preview(){race=makeRace(names.map((n,i)=>n.trim()||`チーム ${i+1}`));camera=0;updateUI()}
 function changeCount(n){if(n<2||n>24||state!=='setup')return;while(names.length<n)names.push(`チーム ${names.length+1}`);while(names.length>n){const i=names.length-1;iconRevision[i]++;icons[i]='';iconImages[i]=null;names.pop()}saveIcons();save();preview();renderTeams()}
-function openSetup(){state='setup';paused=false;particles=[];shockwaves=[];transitionOrigin=null;$('setup').hidden=false;$('resultOverlay').hidden=true;$('countdown').hidden=true;$('finishToast').hidden=true;renderTeams();preview()}
+function openSetup(){clearGoalNotices();state='setup';paused=false;particles=[];shockwaves=[];transitionOrigin=null;$('setup').hidden=false;$('resultOverlay').hidden=true;$('countdown').hidden=true;$('finishToast').hidden=true;renderTeams();preview()}
 // Original procedural sound design: layered percussion, filtered noise, glass
 // resonances and pitch sweeps. No external media or background music.
 function armSound(){
@@ -270,7 +273,7 @@ function burst(t,dur,amp,type='lowpass',f0=1400,f1=f0,delay=0,q=.8){
 }
 function sound(kind,strength=0){
  if(muted||!ac||!master||ac.state!=='running')return;
- const now=ac.currentTime,important=['entry','land','drop','winner','duel','go','count','zone'].includes(kind),energy=clamp(.75+strength/500,.75,1.25);
+ const now=ac.currentTime,important=['entry','land','goal','winner','duel','go','count','zone'].includes(kind),energy=clamp(.75+strength/500,.75,1.25);
  if(!important&&(now-lastSfx<.045||now-(lastSfxKind[kind]??-100)<.075))return;
  if(!important)lastSfx=now;lastSfxKind[kind]=now;
  const T=(a,b,d,v,type='sine',delay=0,attack=.008)=>tone(now,a,b,d,v*energy,type,delay,attack);
@@ -292,7 +295,7 @@ function sound(kind,strength=0){
     T(670,460,.28,.14,'sine',.055);T(1230,790,.17,.075,'sine',.068);break;
    case 'clash': T(960,490,.11,.22,'sine');T(530,250,.13,.14,'triangle');T(155,59,.12,.18,'sine');N(.10,.18,'highpass',3200,1450);break;
    case 'rim': T(170,58,.20,.25,'triangle');T(460,285,.16,.10,'sine');N(.17,.20,'bandpass',900,260);break;
-   case 'drop': T(210,940,.30,.19,'triangle');N(.22,.16,'bandpass',700,2700);T(110,40,.22,.23,'sine');break;
+   case 'goal': T(210,940,.30,.19,'triangle');N(.22,.16,'bandpass',700,2700);T(110,40,.22,.23,'sine');break;
    case 'duel': T(65,35,.55,.34,'sine');T(130,680,.52,.17,'triangle');N(.54,.22,'bandpass',200,3100);break;
    case 'winner': T(90,28,.65,.45,'sine');N(.74,.36,'lowpass',2500,350);T(180,1250,.70,.20,'triangle',.05,.035);N(.58,.22,'highpass',3500,5400,.13);T(1280,740,.65,.105,'sine',.26,.02);break;
   }
@@ -308,18 +311,18 @@ function updateRolling(){
  }
  try{rollingGain.gain.setTargetAtTime(Math.max(.0001,amount),ac.currentTime,.045);rollingFilter.frequency.setTargetAtTime(340+speed*1.65,ac.currentTime,.08)}catch{}
 }
-function start(){if(iconJobs)return;resetLeader();winnerBannerUntil=0;armSound();names=names.map((n,i)=>n.trim()||`チーム ${i+1}`);save();race=makeRace(names);state='countdown';paused=false;countdownStart=performance.now();goUntil=0;finishUntil=0;camera=0;cameraMode=0;particles=[];shockwaves=[];lastZoneSfx='';acc=0;transitionTime=0;transitionOrigin=null;transitionOverview=false;finalZoom=1;finishDelay=0;duelAnnounced=false;shake=0;uiNext=0;$('setup').hidden=true;$('resultOverlay').hidden=true;$('finishToast').hidden=true;$('countdown').hidden=false;$('countText').textContent='3';sound('count');updateUI()}
+function start(){if(iconJobs)return;clearGoalNotices();resetLeader();winnerBannerUntil=0;armSound();names=names.map((n,i)=>n.trim()||`チーム ${i+1}`);save();race=makeRace(names);state='countdown';paused=false;countdownStart=performance.now();goUntil=0;finishUntil=0;camera=0;cameraMode=0;particles=[];shockwaves=[];lastZoneSfx='';acc=0;transitionTime=0;transitionOrigin=null;transitionOverview=false;finalZoom=1;finishDelay=0;duelAnnounced=false;shake=0;uiNext=0;$('setup').hidden=true;$('resultOverlay').hidden=true;$('finishToast').hidden=true;$('countdown').hidden=false;$('countText').textContent='3';sound('count');updateUI()}
 function askReset(){if(activeState()||state==='countdown'){if(!confirm('現在のレースを中止して、最初からやり直しますか？'))return}start()}
-function displayRanks(){const ordered=getRanking(),isFinal=finalView();const list=$('leaderboard'),frag=document.createDocumentFragment();ordered.forEach((b,i)=>{const li=document.createElement('li');li.className='rank'+(i===0?' first':'')+(isFinal&&b.done?' done':'');const n=document.createElement('span');n.className='num';n.textContent=String(i+1).padStart(2,'0');const label=document.createElement('span');label.className='name';label.title=b.name;label.textContent=b.name;const p=document.createElement('span');p.className='progress';p.textContent=isFinal?b.done?(b.rank===1?'WIN':'GOAL'):b.arrived?'旋回':'走行':b.arrived?'到着':Math.floor(clamp((b.y-140)/(FINISH-140),0,1)*100)+'%';li.append(n,marble(b),label,p);frag.append(li)});const old=list.scrollTop;list.replaceChildren(frag);list.scrollTop=old}
-function updateUI(){const ranking=getRanking(),lead=ranking[0],isFinal=finalView(),survivors=race.balls.length-race.falls.length,remaining=race.balls.length-race.arrivals.length;updateLeader(lead);
+function displayRanks(){const ordered=getRanking(),isFinal=finalView();const list=$('leaderboard'),frag=document.createDocumentFragment();ordered.forEach((b,i)=>{const li=document.createElement('li');li.className='rank'+(i===0?' first':'')+(isFinal&&b.done?' done':'');const n=document.createElement('span');n.className='num';n.textContent=String(i+1).padStart(2,'0');const label=document.createElement('span');label.className='name';label.title=b.name;label.textContent=b.name;const p=document.createElement('span');p.className='progress';p.textContent=isFinal?b.done?'ゴール！':b.arrived?'旋回':'走行':b.arrived?'到着':Math.floor(clamp((b.y-140)/(FINISH-140),0,1)*100)+'%';li.append(n,marble(b),label,p);frag.append(li)});const old=list.scrollTop;list.replaceChildren(frag);list.scrollTop=old}
+function updateUI(){const ranking=getRanking(),lead=ranking[0],isFinal=finalView(),racersLeft=race.balls.length-race.goals.length,remaining=race.balls.length-race.arrivals.length;updateLeader(lead);
  const meanProgress=race.balls.reduce((a,b)=>a+(b.arrived?1:clamp((b.y-140)/(FINISH-140),0,1)),0)/race.balls.length;
- const progress=Math.floor(60*meanProgress+40*race.falls.length/race.balls.length);
- $('clock').textContent=fmt(race.time);$('finishCount').textContent=isFinal?`${race.falls.length} / ${race.balls.length} ゴール`:`${race.arrivals.length} / ${race.balls.length} 到着`;$('trackFill').style.width=progress+'%';$('progressText').textContent=progress+'%';
- $('status').textContent=state==='setup'?'READY':state==='countdown'?'STARTING':state==='finished'||state==='finishing'?'COMPLETE':paused?'PAUSED':state==='transition'?'SPIRAL OPEN':state==='final'?(survivors===2&&remaining===0?'FINAL DUEL':survivors===1&&remaining===0?'FINAL RUNNER':'SPIRAL LIVE'):'LIVE RACE';
+ const progress=Math.floor(60*meanProgress+40*race.goals.length/race.balls.length);
+ $('clock').textContent=fmt(race.time);$('finishCount').textContent=isFinal?`${race.goals.length} / ${race.balls.length} ゴール`:`${race.arrivals.length} / ${race.balls.length} 到着`;$('trackFill').style.width=progress+'%';$('progressText').textContent=progress+'%';
+ $('status').textContent=state==='setup'?'READY':state==='countdown'?'STARTING':state==='finished'||state==='finishing'?'COMPLETE':paused?'PAUSED':state==='transition'?'SPIRAL OPEN':state==='final'?(racersLeft===2&&remaining===0?'FINAL DUEL':racersLeft===1&&remaining===0?'FINAL RUNNER':'SPIRAL LIVE'):'LIVE RACE';
  $('sideStatus').textContent=state==='setup'?'開始待ち':state==='countdown'?'まもなく開始':state==='finished'||state==='finishing'?'発表順 確定':paused?'一時停止':isFinal?(remaining?`前半コースに ${remaining} チーム`:(race.order.length?`ゴール済み ${race.order.length} チーム`:'最初に穴へ入った玉が1位')):'前半レース中';
  $('rankHeading').textContent=isFinal?'ゴール・暫定順位':'前半レース順位';
  $('pauseBtn').disabled=!activeState();$('pauseBtn').textContent=paused?'▶ 再開':'Ⅱ 一時停止';$('resetBtn').disabled=state==='setup';$('cameraBtn').disabled=state!=='racing';$('cameraBtn').textContent=isFinal?'カメラ: 3D決勝':['カメラ: 先頭','カメラ: 全体','カメラ: 最後尾'][cameraMode];$('cameraTag').textContent=isFinal?'3D / SPIRAL CAM':['AUTO / LEADER','COURSE OVERVIEW','AUTO / LAST'][cameraMode];
- const target=ranking.find(b=>!b.arrived)||lead,zone=isFinal?{tag:'FINAL / SPIRAL RACE',name:survivors===0?'決着！':remaining?'到着した玉から即参加！':survivors===2&&race.order.length===0?'一騎打ち！':survivors===1?'ラストラン！':'中央のゴールへ！'}:ZONES.filter(z=>target.y>=z.y).at(-1)||ZONES[0];$('zoneNum').textContent=zone.tag;$('zoneName').textContent=zone.name;if(state==='racing'&&zone.tag!==lastZoneSfx){if(lastZoneSfx)sound('zone');lastZoneSfx=zone.tag}displayRanks();updateRolling()
+ const target=ranking.find(b=>!b.arrived)||lead,zone=isFinal?{tag:'FINAL / SPIRAL RACE',name:racersLeft===0?'決着！':remaining?'到着した玉から即参加！':racersLeft===2&&race.order.length===0?'一騎打ち！':racersLeft===1?'ラストラン！':'中央のゴールへ！'}:ZONES.filter(z=>target.y>=z.y).at(-1)||ZONES[0];$('zoneNum').textContent=zone.tag;$('zoneName').textContent=zone.name;if(state==='racing'&&zone.tag!==lastZoneSfx){if(lastZoneSfx)sound('zone');lastZoneSfx=zone.tag}displayRanks();updateRolling()
 }
 function showCount(txt){const el=$('countText');if(el.textContent===txt)return;el.textContent=txt;el.style.animation='none';void el.offsetWidth;el.style.animation='';if(/^\d+$/.test(txt))sound('count');}
 function banner(label,name,duration=1900){$('finishLabel').textContent=label;$('finishName').textContent=name;$('finishToast').hidden=false;finishUntil=performance.now()+duration}
@@ -351,8 +354,18 @@ function landOne(b){
  shake=Math.max(shake,clamp(22+speed*.022,27,40));
  sound('land',speed);puff(b.bx,b.by,b.color,48,'land','bowl');shock(b.bx,b.by,b.color,1.5)
 }
-function fallOne(b){const rank=b.rank;puff(b.bx,b.by,b.color,rank===1?84:29,rank===1?'gift':'clash','bowl');shock(b.bx,b.by,rank===1?'#ffe2a0':b.color,rank===1?1.65:.75);sound(rank===1?'winner':'drop');if(rank===1||performance.now()>winnerBannerUntil){banner(rank===1?'✦ WINNER ✦':`${rank}位 ゴール`,b.name,rank===1?3200:1250);if(rank===1)winnerBannerUntil=performance.now()+3200};shake=Math.max(shake,rank===1?24:7)}
-function showResults(){state='finished';paused=false;$('finishToast').hidden=true;$('winnerName').textContent=race.order[0].name;$('winnerTime').textContent=`1位ゴール / ${fmt(race.order[0].finish)}`;const badge=$('winnerIcon');badge.replaceChildren(marble(race.order[0]));const list=$('resultList');list.replaceChildren();race.order.forEach((b,i)=>{const li=document.createElement('li'),rank=document.createElement('b'),name=document.createElement('span'),time=document.createElement('time');rank.textContent=`${i+1}番`;name.textContent=b.name;time.textContent=`前半${b.arrivalRank}位 / ${fmt(b.finish)}`;li.append(rank,marble(b),name,time);list.append(li)});$('resultOverlay').hidden=false;updateUI()}
+let goalNotices=[];
+function clearGoalNotices(){goalNotices=[];$('goalFeed').replaceChildren();$('goalFeed').hidden=true}
+function addGoalNotice(b){
+ const node=document.createElement('div');node.className='goalNotice'+(b.rank===1?' winning':'');node.style.setProperty('--goal-color',b.color);
+ const main=document.createElement('div'),heading=document.createElement('strong'),name=document.createElement('span'),time=document.createElement('time');
+ heading.textContent=`${b.rank}位 ゴール！`;name.textContent=b.name;time.textContent=fmt(b.finish);
+ main.append(heading,name);node.append(marble(b),main,time);
+ goalNotices.push({node,expires:performance.now()+4400});renderGoalNotices()
+}
+function renderGoalNotices(){const feed=$('goalFeed');feed.hidden=goalNotices.length===0;feed.replaceChildren(...goalNotices.slice(-5).map(n=>n.node))}
+function goalOne(b){const rank=b.rank;addGoalNotice(b);puff(b.bx,b.by,b.color,rank===1?84:29,rank===1?'gift':'clash','bowl');shock(b.bx,b.by,rank===1?'#ffe2a0':b.color,rank===1?1.65:.75);sound(rank===1?'winner':'goal');if(rank===1||performance.now()>winnerBannerUntil){banner(rank===1?'✦ 1位 ゴール！ / 優勝 ✦':`${rank}位 ゴール！`,b.name,rank===1?3200:1250);if(rank===1)winnerBannerUntil=performance.now()+3200};shake=Math.max(shake,rank===1?24:7)}
+function showResults(){clearGoalNotices();state='finished';paused=false;$('finishToast').hidden=true;$('winnerName').textContent=race.order[0].name;$('winnerTime').textContent=`1位ゴール！ / ${fmt(race.order[0].finish)}`;const badge=$('winnerIcon');badge.replaceChildren(marble(race.order[0]));const list=$('resultList');list.replaceChildren();race.order.forEach((b,i)=>{const li=document.createElement('li'),rank=document.createElement('b'),name=document.createElement('span'),time=document.createElement('time');rank.textContent=`${i+1}位`;name.textContent=b.name;time.textContent=`ゴール ${fmt(b.finish)}`;li.append(rank,marble(b),name,time);list.append(li)});$('resultOverlay').hidden=false;updateUI()}
 function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2400)}
 $('minus').onclick=()=>changeCount(names.length-1);$('plus').onclick=()=>changeCount(names.length+1);$('clearNames').onclick=()=>{names=names.map((_,i)=>`チーム ${i+1}`);save();preview();renderTeams()};$('startBtn').onclick=start;
 $('settingsBtn').onclick=()=>{if((activeState()||state==='countdown')&&!confirm('現在のレースを中止して、チーム設定に戻りますか？'))return;openSetup()};
@@ -480,7 +493,7 @@ function drawBowl(g,entryBlend=false){
   // Blend the first visible motion from the 2D entrance rather than teleporting.
   if(entryBlend&&age<.30){const f=smooth(age/.30);px=lerp(g.cx+(b.entryX-W/2)*g.s,px,f);py=lerp(g.cy+(FINISH-CUPY)*g.s,py,f)}
   const r=Math.max(1.5,R*p.k*(1-drop*.55));ctx.save();ctx.globalAlpha=1-drop;
-  if(state==='final'&&race.balls.length-race.falls.length<=2&&!b.done){ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(px,py,r+6,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  if(state==='final'&&race.balls.length-race.goals.length<=2&&!b.done){ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(px,py,r+6,0,TAU);ctx.stroke();ctx.setLineDash([])}
   paintMarble(px,py,r,b,!entryBlend&&g.s>=.60&&bList.length<=8&&!b.done);ctx.restore()
  }
  for(const p of particles){if(p.space!=='bowl')continue;const q=project(g,p.x,p.y,surfaceHeight(Math.hypot(p.x,p.y))+24);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(p.life*5);ctx.fillStyle=p.c;ctx.globalAlpha=clamp(p.life*1.6,0,1);ctx.fillRect(-p.size*q.k/2,-p.size*q.k/2,p.size*q.k,p.size*q.k*.7);ctx.restore()}
@@ -527,7 +540,7 @@ function draw(){if(frameW<2||frameH<2)return;background();ctx.save();if(shake>.2
    const a=transitionOrigin;drawBowl({cx:lerp(a.cx,g.cx,f),cy:lerp(a.cy,g.cy,f),s:lerp(a.s,g.s,f),el:lerp(a.el,g.el,f),yaw:lerp(a.yaw,g.yaw,f),focal:lerp(a.focal,g.focal,f)},true);
   }
  }else if(finalView()){
-   const left=race.balls.length-race.falls.length;
+   const left=race.balls.length-race.goals.length;
    if(!paused)finalZoom+=( (left<=2?1.11:1)-finalZoom)*.06;
    const g=bowlGeometry();drawBowl(g,false);drawTrackMini();
    if(state==='finishing'&&race.order.length){
@@ -544,15 +557,16 @@ function loop(now){const elapsed=Math.min(.1,(now-last)/1000);last=now;
   // Track and bowl advance with one clock, including during the camera move.
   acc+=elapsed;
   while(acc>=DT){
-    acc-=DT;const {arrivals,drops}=stepGame(race);handleEvents();arrivals.forEach(arriveOne);for(const b of race.balls)if(b.arrived&&!b.done&&!b.landingShown&&race.time-b.entryAt>=.30)landOne(b);drops.forEach(fallOne);
+    acc-=DT;const {arrivals,goals}=stepGame(race);handleEvents();arrivals.forEach(arriveOne);for(const b of race.balls)if(b.arrived&&!b.done&&!b.landingShown&&race.time-b.entryAt>=.30)landOne(b);goals.forEach(goalOne);if(goals.length)updateUI();
     if(state==='racing'&&race.arrivals.length){transitionOverview=cameraMode===1;state='transition';transitionTime=0;transitionOrigin=null;updateUI()}
-    const left=race.balls.length-race.falls.length;
+    const left=race.balls.length-race.goals.length;
     if(state==='final'&&left===2&&race.arrivals.length===race.balls.length&&!duelAnnounced){duelAnnounced=true;sound('duel');if(performance.now()>winnerBannerUntil)banner('FINAL DUEL',race.order.length?'順位争い！':'一騎打ち！',1900)}
     if(left===0){state='finishing';finishDelay=0;acc=0;break}
   }
   for(const b of race.balls){if(!b.arrived){b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift()}else if(!b.done){b.spiralTrail.push({x:b.bx,y:b.by,z:b.bz});if(b.spiralTrail.length>17)b.spiralTrail.shift()}}
  }
  if(state==='finishing'){finishDelay+=elapsed;if(finishDelay>2.6)showResults()}
+ if(goalNotices.length&&goalNotices.some(n=>n.expires<now)){goalNotices=goalNotices.filter(n=>n.expires>=now);renderGoalNotices()}
  if(goUntil&&now>goUntil){$('countdown').hidden=true;goUntil=0}
  if(finishUntil&&now>finishUntil){$('finishToast').hidden=true;finishUntil=0}
  if(!paused){for(const p of particles){p.x+=p.vx*elapsed;p.y+=p.vy*elapsed;p.vy+=(p.space==='track'?240:10)*elapsed;p.life-=elapsed}particles=particles.filter(p=>p.life>0);for(const w of shockwaves)w.age+=elapsed;shockwaves=shockwaves.filter(w=>w.age<w.life);shake*=Math.pow(.90,elapsed*60)}
