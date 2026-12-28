@@ -9,10 +9,13 @@ class Element {
  setAttribute(){} addEventListener(name,fn){this.listeners[name]=fn} click(){if(!this.disabled)this.onclick?.()} getBoundingClientRect(){return {width:1120,height:760}}
 }
 const els={};for(const m of html.matchAll(/\bid="([^"]+)"/g))els[m[1]]=new Element();
-els.canvas.getContext=()=>new Proxy({}, {get(o,key){
+let imageDraws=0,largeImageDraws=0;
+const makeContext=()=>new Proxy({}, {get(o,key){
  if(key in o)return o[key];if(key==='createRadialGradient'||key==='createLinearGradient')return(...a)=>{assert.ok(a.every(Number.isFinite),'gradient coordinates');return{addColorStop(){}}};
+ if(key==='drawImage')return(...args)=>{imageDraws++;if(args.at(-1)>180)largeImageDraws++;assert.ok(args.slice(1).every(Number.isFinite));};
  if(key==='measureText')return t=>({width:String(t).length*7});return(...args)=>{assert.ok(args.filter(x=>typeof x==='number').every(Number.isFinite),String(key));};
 }});
+els.canvas.getContext=makeContext;
 const lookup=id=>{assert.ok(els[id],'Missing DOM id: '+id);return els[id]};
 let now=0,frame,x=13579;
 const audio={osc:0,noise:0,landing:0,rolling:0,comp:0,masterChanges:[]};
@@ -28,21 +31,31 @@ class AudioContextMock {
  createBiquadFilter(){return {...node(),frequency:param(),Q:param()}}
  createOscillator(){audio.osc++;return {...node(),frequency:param(true)}}
 }
-const document={getElementById:lookup,createElement:t=>new Element(t),createDocumentFragment:()=>new Element('fragment'),addEventListener(){},activeElement:null,documentElement:{}};
-const sandbox={document,window:{AudioContext:AudioContextMock},localStorage:{getItem(){return null},setItem(){}},crypto:{getRandomValues(a){for(let i=0;i<a.length;i++){x=(1664525*x+1013904223)>>>0;a[i]=x;}return a}},performance:{now:()=>now},devicePixelRatio:1,ResizeObserver:class{constructor(fn){this.fn=fn}observe(){this.fn()}},requestAnimationFrame:fn=>{frame=fn},clearTimeout(){},setTimeout(){},confirm:()=>true,console};
+const fakeData='data:image/webp;base64,dGVzdA==',storage={};
+class ImageMock {constructor(){this.complete=true;this.naturalWidth=256;this.naturalHeight=256}set src(value){this._src=value;this.onload?.()}get src(){return this._src}}
+const document={getElementById:lookup,createElement:t=>{const el=new Element(t);if(t==='canvas'){el.getContext=makeContext;el.toDataURL=()=>fakeData}return el},createDocumentFragment:()=>new Element('fragment'),addEventListener(){},activeElement:null,documentElement:{}};
+const sandbox={document,window:{AudioContext:AudioContextMock},Image:ImageMock,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}},localStorage:{getItem(k){return storage[k]||null},setItem(k,v){storage[k]=v}},crypto:{getRandomValues(a){for(let i=0;i<a.length;i++){x=(1664525*x+1013904223)>>>0;a[i]=x;}return a}},performance:{now:()=>now},devicePixelRatio:1,ResizeObserver:class{constructor(fn){this.fn=fn}observe(){this.fn()}},requestAnimationFrame:fn=>{frame=fn},clearTimeout(){},setTimeout(){},confirm:()=>true,console};
 vm.runInNewContext(code,sandbox,{filename:'index.html'});
 const tick=(ms=1000/60)=>{now+=ms;frame(now)};
+async function main(){
 assert.equal(els.teamFields.children.length,6);
 els.plus.click();assert.equal(els.teamFields.children.length,7);
 els.teamFields.children[0].children[1].value='QA Team';els.teamFields.children[0].children[1].listeners.input();
-els.startBtn.click();for(let i=0;i<240;i++)tick();assert.equal(els.status.textContent,'LIVE RACE');assert.equal(audio.comp,1);assert.equal(audio.rolling,1);assert.ok(audio.osc>3);els.soundBtn.click();assert.match(els.soundBtn.textContent,/OFF/);els.soundBtn.click();assert.match(els.soundBtn.textContent,/ON/);
+const uploader=els.teamFields.children[0].children[2].children[0];uploader.files=[{name:'team.png',size:1024,type:'image/png'}];uploader.listeners.change();assert.equal(els.startBtn.disabled,true);await new Promise(resolve=>setImmediate(resolve));
+assert.equal(els.startBtn.disabled,false);assert.equal(JSON.parse(storage['marble-race-2026-icons'])[0],fakeData);assert.equal(els.teamFields.children[0].children[0].children[0].src,fakeData);
+// Equip every team to exercise leader rendering independent of randomized order.
+for(let i=1;i<7;i++){const upload=els.teamFields.children[i].children[2].children[0];upload.files=[{name:'team.png',size:1024,type:'image/png'}];upload.listeners.change();await new Promise(resolve=>setImmediate(resolve));}
+els.startBtn.click();for(let i=0;i<240;i++)tick();assert.equal(els.status.textContent,'LIVE RACE');assert.equal(els.leaderBadge.hidden,false);assert.match(els.leaderLabel.textContent,/暫定1位/);assert.ok(largeImageDraws>0,'Large custom leader backdrop drawn');assert.equal(audio.comp,1);assert.equal(audio.rolling,1);assert.ok(audio.osc>3);els.soundBtn.click();assert.match(els.soundBtn.textContent,/OFF/);els.soundBtn.click();assert.match(els.soundBtn.textContent,/ON/);
 els.pauseBtn.click();tick();const frozen=els.clock.textContent;for(let i=0;i<60;i++)tick();assert.equal(els.clock.textContent,frozen);
 els.pauseBtn.click();els.cameraBtn.click();assert.match(els.cameraBtn.textContent,/全体/);
-let sawTransition=false,sawFinal=false,sawDuel=false,sawOverlap=false;
-for(let i=0;i<15000;i++){tick();if(els.status.textContent==='SPIRAL OPEN')sawTransition=true;if(els.status.textContent==='SPIRAL LIVE'||els.status.textContent==='FINAL DUEL')sawFinal=true;if(sawTransition&&els.sideStatus.textContent.includes('前半コースに'))sawOverlap=true;if(els.status.textContent==='FINAL DUEL')sawDuel=true;if(els.resultOverlay.hidden===false&&els.resultList.children.length===7)break}
+let sawTransition=false,sawFinal=false,sawDuel=false,sawOverlap=false,sawWinner=false,leaderSet=new Set();
+for(let i=0;i<15000;i++){tick();leaderSet.add(els.leaderName.textContent);if(els.leaderLabel.textContent.includes('1位確定'))sawWinner=true;if(els.status.textContent==='SPIRAL OPEN')sawTransition=true;if(els.status.textContent==='SPIRAL LIVE'||els.status.textContent==='FINAL DUEL')sawFinal=true;if(sawTransition&&els.sideStatus.textContent.includes('前半コースに'))sawOverlap=true;if(els.status.textContent==='FINAL DUEL')sawDuel=true;if(els.resultOverlay.hidden===false&&els.resultList.children.length===7)break}
 assert.ok(sawTransition,'Seamless final transition reached');assert.ok(sawOverlap,'Track and bowl overlap visibly');assert.ok(sawFinal,'Survival stage reached');assert.ok(sawDuel,'Duel state reached');
-assert.equal(els.resultList.children.length,7);
-assert.equal(els.resultList.children[0].children[0].textContent,'1番');assert.ok(els.winnerName.textContent);
+assert.ok(sawWinner,'First finisher immediately establishes winner');assert.ok(leaderSet.size>1,'Leader changes during race');assert.equal(els.resultList.children.length,7);
+assert.equal(els.resultList.children[0].children[0].textContent,'1番');assert.ok(els.winnerName.textContent);assert.equal(els.winnerIcon.children[0].children[0].src,fakeData);assert.equal(els.leaderName.textContent,els.winnerName.textContent);
 assert.equal(els.status.textContent,'COMPLETE');assert.equal(audio.landing,7,'One synchronized landing boom for each ball');assert.ok(audio.osc>50&&audio.noise>30,'Layered impacts and rolling audio scheduled');
-els.newBtn.click();assert.equal(els.setup.hidden,false);assert.equal(els.teamFields.children[0].children[1].value,'QA Team');
-console.log('PASS: team configuration, start, pause/resume, overview camera, continuous transition, overlapping 3D final, duel, results, return to setup (mock DOM / canvas); '+audio.landing+' landing booms, '+audio.osc+' oscillator layers and '+audio.noise+' noise sources scheduled.');
+els.newBtn.click();assert.equal(els.setup.hidden,false);assert.equal(els.teamFields.children[0].children[1].value,'QA Team');assert.equal(els.teamFields.children[0].children[0].children[0].src,fakeData);els.teamFields.children[0].children[3].click();assert.equal(JSON.parse(storage['marble-race-2026-icons'])[0],'');
+console.log('PASS: image upload/cache/clear, custom marble and leader backdrop, leader changes, first-finisher winner; team configuration, start, pause/resume, overview camera, continuous transition, overlapping 3D final, duel, results, return to setup (mock DOM / canvas); '+audio.landing+' landing booms, '+audio.osc+' oscillator layers and '+audio.noise+' noise sources scheduled.');
+
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
