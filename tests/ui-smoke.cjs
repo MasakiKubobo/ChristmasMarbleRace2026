@@ -25,11 +25,11 @@ els.teamFields.children[0].children[1].value='QA Team';els.teamFields.children[0
 els.startBtn.click();for(let i=0;i<240;i++)tick();assert.equal(els.status.textContent,'LIVE RACE');
 els.pauseBtn.click();tick();const frozen=els.clock.textContent;for(let i=0;i<60;i++)tick();assert.equal(els.clock.textContent,frozen);
 els.pauseBtn.click();els.cameraBtn.click();assert.match(els.cameraBtn.textContent,/全体/);
-let sawTransition=false,sawFinal=false,sawDuel=false;
-for(let i=0;i<15000;i++){tick();if(els.status.textContent==='FINAL STAGE')sawTransition=true;if(els.status.textContent==='SURVIVAL'||els.status.textContent==='FINAL DUEL')sawFinal=true;if(els.status.textContent==='FINAL DUEL')sawDuel=true;if(els.resultOverlay.hidden===false&&els.resultList.children.length===7)break}
-assert.ok(sawTransition,'Seamless final transition reached');assert.ok(sawFinal,'Survival stage reached');assert.ok(sawDuel,'Duel state reached');
+let sawTransition=false,sawFinal=false,sawDuel=false,sawOverlap=false;
+for(let i=0;i<15000;i++){tick();if(els.status.textContent==='SPIRAL OPEN')sawTransition=true;if(els.status.textContent==='SPIRAL LIVE'||els.status.textContent==='FINAL DUEL')sawFinal=true;if(sawTransition&&els.sideStatus.textContent.includes('前半コースに'))sawOverlap=true;if(els.status.textContent==='FINAL DUEL')sawDuel=true;if(els.resultOverlay.hidden===false&&els.resultList.children.length===7)break}
+assert.ok(sawTransition,'Seamless final transition reached');assert.ok(sawOverlap,'Track and bowl overlap visibly');assert.ok(sawFinal,'Survival stage reached');assert.ok(sawDuel,'Duel state reached');
 assert.equal(els.resultList.children.length,7);
 assert.equal(els.resultList.children[0].children[0].textContent,'1番');assert.ok(els.winnerName.textContent);
 assert.equal(els.status.textContent,'COMPLETE');
 els.newBtn.click();assert.equal(els.setup.hidden,false);assert.equal(els.teamFields.children[0].children[1].value,'QA Team');
-console.log('PASS: team configuration, start, pause/resume, overview camera, transition, final, duel, results, return to setup (mock DOM / canvas).');
+console.log('PASS: team configuration, start, pause/resume, overview camera, continuous transition, overlapping 3D final, duel, results, return to setup (mock DOM / canvas).');
