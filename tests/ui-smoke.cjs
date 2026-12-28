@@ -1,4 +1,4 @@
-// Lightweight DOM/Canvas contract test; not a substitute for visual browser QA.
+// Lightweight DOM/Canvas/Web Audio contract test; not a substitute for visual/audio QA.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
 const code=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
@@ -15,14 +15,27 @@ els.canvas.getContext=()=>new Proxy({}, {get(o,key){
 }});
 const lookup=id=>{assert.ok(els[id],'Missing DOM id: '+id);return els[id]};
 let now=0,frame,x=13579;
+const audio={osc:0,noise:0,landing:0,rolling:0,comp:0,masterChanges:[]};
+const param=(freq=false)=>({value:0,last:0,setValueAtTime(v,t){assert.ok(Number.isFinite(v)&&Number.isFinite(t));this.last=v},exponentialRampToValueAtTime(v,t){assert.ok(v>0&&Number.isFinite(t));if(freq&&this.last===100&&v===31)audio.landing++},setTargetAtTime(v,t,k){assert.ok(Number.isFinite(v)&&Number.isFinite(t)&&k>0);audio.masterChanges.push(v);}});
+const node=()=>({connect(){},start(){},stop(){}});
+class AudioContextMock {
+ constructor(){this.sampleRate=8000;this.destination={};this.state='running'}
+ get currentTime(){return now/1000} resume(){return Promise.resolve()}
+ createGain(){return {...node(),gain:param()}}
+ createDynamicsCompressor(){audio.comp++;return {...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()}}
+ createBuffer(ch,length){const data=new Float32Array(length);return {getChannelData(){return data}}}
+ createBufferSource(){const result={...node(),loop:false,start(){audio.noise++;if(this.loop)audio.rolling++}};return result}
+ createBiquadFilter(){return {...node(),frequency:param(),Q:param()}}
+ createOscillator(){audio.osc++;return {...node(),frequency:param(true)}}
+}
 const document={getElementById:lookup,createElement:t=>new Element(t),createDocumentFragment:()=>new Element('fragment'),addEventListener(){},activeElement:null,documentElement:{}};
-const sandbox={document,window:{},localStorage:{getItem(){return null},setItem(){}},crypto:{getRandomValues(a){for(let i=0;i<a.length;i++){x=(1664525*x+1013904223)>>>0;a[i]=x;}return a}},performance:{now:()=>now},devicePixelRatio:1,ResizeObserver:class{constructor(fn){this.fn=fn}observe(){this.fn()}},requestAnimationFrame:fn=>{frame=fn},clearTimeout(){},setTimeout(){},confirm:()=>true,console};
+const sandbox={document,window:{AudioContext:AudioContextMock},localStorage:{getItem(){return null},setItem(){}},crypto:{getRandomValues(a){for(let i=0;i<a.length;i++){x=(1664525*x+1013904223)>>>0;a[i]=x;}return a}},performance:{now:()=>now},devicePixelRatio:1,ResizeObserver:class{constructor(fn){this.fn=fn}observe(){this.fn()}},requestAnimationFrame:fn=>{frame=fn},clearTimeout(){},setTimeout(){},confirm:()=>true,console};
 vm.runInNewContext(code,sandbox,{filename:'index.html'});
 const tick=(ms=1000/60)=>{now+=ms;frame(now)};
 assert.equal(els.teamFields.children.length,6);
 els.plus.click();assert.equal(els.teamFields.children.length,7);
 els.teamFields.children[0].children[1].value='QA Team';els.teamFields.children[0].children[1].listeners.input();
-els.startBtn.click();for(let i=0;i<240;i++)tick();assert.equal(els.status.textContent,'LIVE RACE');
+els.startBtn.click();for(let i=0;i<240;i++)tick();assert.equal(els.status.textContent,'LIVE RACE');assert.equal(audio.comp,1);assert.equal(audio.rolling,1);assert.ok(audio.osc>3);els.soundBtn.click();assert.match(els.soundBtn.textContent,/OFF/);els.soundBtn.click();assert.match(els.soundBtn.textContent,/ON/);
 els.pauseBtn.click();tick();const frozen=els.clock.textContent;for(let i=0;i<60;i++)tick();assert.equal(els.clock.textContent,frozen);
 els.pauseBtn.click();els.cameraBtn.click();assert.match(els.cameraBtn.textContent,/全体/);
 let sawTransition=false,sawFinal=false,sawDuel=false,sawOverlap=false;
@@ -30,6 +43,6 @@ for(let i=0;i<15000;i++){tick();if(els.status.textContent==='SPIRAL OPEN')sawTra
 assert.ok(sawTransition,'Seamless final transition reached');assert.ok(sawOverlap,'Track and bowl overlap visibly');assert.ok(sawFinal,'Survival stage reached');assert.ok(sawDuel,'Duel state reached');
 assert.equal(els.resultList.children.length,7);
 assert.equal(els.resultList.children[0].children[0].textContent,'1番');assert.ok(els.winnerName.textContent);
-assert.equal(els.status.textContent,'COMPLETE');
+assert.equal(els.status.textContent,'COMPLETE');assert.equal(audio.landing,7,'One synchronized landing boom for each ball');assert.ok(audio.osc>50&&audio.noise>30,'Layered impacts and rolling audio scheduled');
 els.newBtn.click();assert.equal(els.setup.hidden,false);assert.equal(els.teamFields.children[0].children[1].value,'QA Team');
-console.log('PASS: team configuration, start, pause/resume, overview camera, continuous transition, overlapping 3D final, duel, results, return to setup (mock DOM / canvas).');
+console.log('PASS: team configuration, start, pause/resume, overview camera, continuous transition, overlapping 3D final, duel, results, return to setup (mock DOM / canvas); '+audio.landing+' landing booms, '+audio.osc+' oscillator layers and '+audio.noise+' noise sources scheduled.');

@@ -44,4 +44,5 @@ for(const teams of [2,6,12,24]){
 assert.ok(immediate>=count*.95,'First entrants move while others race');
 assert.ok(earlyDrops>0,'Some balls fall while others are still on track');
 assert.ok(clashes>0,'3D sphere collision events detected');
+assert.ok(maxSpeed>700,'High-speed spiral reaches its intended speed range');
 console.log(`PASS: ${count} races, ${min.toFixed(1)}–${max.toFixed(1)}s, immediate overlap ${immediate}/${count}, ${earlyDrops} pre-last-arrival drops, ${clashes} energetic sphere impacts, peak speed ${maxSpeed.toFixed(1)}, first/last entrants won ${firstWins}/${lateWins} races.`);

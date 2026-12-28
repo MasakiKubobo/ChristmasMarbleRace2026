@@ -15,7 +15,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.0</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SE ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.1</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SE ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
 <main class="main">
 <section class="arena" id="arena" aria-label="ビー玉レースコース">
 <canvas id="canvas"></canvas>
@@ -32,9 +32,9 @@
 </div><div id="toast" class="toast" role="status" hidden></div>
 <script>
 'use strict';
-// v3.0: continuous 2D obstacle race and 3D surface-constrained bowl dynamics.
+// v3.1: continuous 2D obstacle race and 3D surface-constrained bowl dynamics.
 // No external assets, libraries or servers are needed.
-const W=760, FINISH=9550, R=15, DT=1/120, G=740, MAX=700, BR=330, HOLE=36, CUPY=FINISH+315, DEPTH=146, BOWL_G=570;
+const W=760, FINISH=9550, R=15, DT=1/120, G=740, MAX=700, BR=330, HOLE=36, CUPY=FINISH+315, DEPTH=146, BOWL_G=1030;
 const TAU=Math.PI*2;
 const COLORS=['#ef6268','#69d9ff','#f5c75d','#74e09d','#ac96ff','#f789cb','#ffa165','#71f2d7','#b9d05c','#6785ff','#f3e8d6','#d66cff','#e65d39','#5ed9a8','#63a9cf','#f2b7e9','#9e7f68','#f5e97b','#b3d8ff','#f099af','#8de6c9','#f7a946','#d4a7fe','#f4f5f5'];
 const ZONES=[{y:0,name:'スタートゲート',tag:'START GATE'},{y:350,name:'スーパーピンボール',tag:'01 / SUPER PINBALL'},{y:2060,name:'巨大回転ハンマー',tag:'02 / HAMMER STORM'},{y:4020,name:'運命の分岐路',tag:'03 / FORKED FATE'},{y:5950,name:'プレゼント大爆発',tag:'04 / GIFT BLAST'},{y:7730,name:'回転ゲート & 大ジャンプ',tag:'05 / FINAL GATE'},{y:9200,name:'最終ステージへ',tag:'FINAL / SPIRAL ENTRANCE'}];
@@ -66,7 +66,7 @@ const COURSE=makeCourse();
 function segments(o,t){const result=[];for(let i=0;i<o.arms;i++){let a=o.angle+o.omega*t+i*Math.PI/o.arms,dx=Math.cos(a),dy=Math.sin(a),half=o.len/2;if(o.type==='gate'){for(const [from,to] of [[-half,-75],[75,half]])result.push({ax:o.x+dx*from,ay:o.y+dy*from,bx:o.x+dx*to,by:o.y+dy*to});}else result.push({ax:o.x-dx*half,ay:o.y-dy*half,bx:o.x+dx*half,by:o.y+dy*half});}return result}
 function makeRace(names,rng=rand){
  const cols=Math.min(names.length,12),slots=shuffle(Array.from({length:names.length},(_,i)=>i),rng);
- return {time:0,bowlTime:0,balls:names.map((name,i)=>{const s=slots[i];return {id:i,name,color:COLORS[i],x:W/2+(s%cols-(cols-1)/2)*49,y:140+Math.floor(s/cols)*42,vx:(rng()-.5)*135,vy:rng()*22,r:R,arrived:false,arrival:0,arrivalRank:0,done:false,finish:0,rank:0,trail:[],spiralTrail:[],bestY:0,stall:0,phase:0,boost:0,hitAt:-100,bx:0,by:0,bvx:0,bvy:0,bz:0,bvz:0,bowlAge:0,entryX:0,entryAt:0,dropRadius:0}}),arrivals:[],falls:[],order:[],rng,events:[],cooldowns:{},bowlReady:false,bowlStartTime:0};
+ return {time:0,bowlTime:0,balls:names.map((name,i)=>{const s=slots[i];return {id:i,name,color:COLORS[i],x:W/2+(s%cols-(cols-1)/2)*49,y:140+Math.floor(s/cols)*42,vx:(rng()-.5)*135,vy:rng()*22,r:R,arrived:false,arrival:0,arrivalRank:0,done:false,finish:0,rank:0,trail:[],spiralTrail:[],bestY:0,stall:0,phase:0,boost:0,hitAt:-100,bx:0,by:0,bvx:0,bvy:0,bz:0,bvz:0,bowlAge:0,entryX:0,entryAt:0,landingShown:false,dropRadius:0}}),arrivals:[],falls:[],order:[],rng,events:[],cooldowns:{},bowlReady:false,bowlStartTime:0};
 }
 function bounce(b,nx,ny,penetration,ovx=0,ovy=0,e=.72){
  b.x+=nx*(penetration+.05);b.y+=ny*(penetration+.05);
@@ -74,7 +74,7 @@ function bounce(b,nx,ny,penetration,ovx=0,ovy=0,e=.72){
  if(vn<0){b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;const tangent=-vx*ny+vy*nx;b.vx+=tangent*.035*ny;b.vy-=tangent*.035*nx;}
  return vn;
 }
-function event(race,b,kind,x,y){if(race.time-b.hitAt<.18)return;b.hitAt=race.time;race.events.push({kind,x,y,color:b.color,id:b.id})}
+function event(race,b,kind,x,y,strength=0){if(race.time-b.hitAt<.13)return;b.hitAt=race.time;race.events.push({kind,x,y,color:b.color,id:b.id,strength})}
 function circleHit(b,x,y,r,ovx,ovy,e){
  const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy),rr=b.r+r;
  if(d>=rr)return null;const nx=d>1e-5?dx/d:1,ny=d>1e-5?dy/d:0;
@@ -107,8 +107,8 @@ function placeInBowl(race,b){
  const r=BR-R-4;
  const a=Math.PI/2-clamp((b.x-W/2)/(W/2),-.95,.95)*.98;
  // A fast arrival carries more angular momentum into the bowl, not a scripted rank.
- const speed=clamp(110+Math.max(0,b.vy)*.43+Math.abs(b.vx)*.20,240,565);
- const radial=-38-Math.abs(b.vx)*.055;
+ const speed=clamp(157+Math.max(0,b.vy)*.61+Math.abs(b.vx)*.28,335,790);
+ const radial=-53-Math.abs(b.vx)*.075;
  b.bx=Math.cos(a)*r;b.by=Math.sin(a)*r;
  b.bvx=-Math.sin(a)*speed+Math.cos(a)*radial;b.bvy=Math.cos(a)*speed+Math.sin(a)*radial;
  b.entryX=clamp(b.x,35,W-35);b.entryAt=race.time;b.bowlAge=0;syncZ(b);
@@ -132,7 +132,7 @@ function stepRace(race,dt=DT){
  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
  const a=active[i],b=active[j];if(a.y>=FINISH||b.y>=FINISH)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),rr=a.r+b.r;if(d>=rr)continue;
  const nx=d>1e-5?dx/d:1,ny=d>1e-5?dy/d:0,pen=(rr-d+.05)/2;a.x-=nx*pen;a.y-=ny*pen;b.x+=nx*pen;b.y+=ny*pen;
- const f=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(f<0){const impulse=-(1+.76)*f/2;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}
+ const f=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(f<0){const impulse=-(1+.76)*f/2;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;if(f<-140)event(race,b,'trackClash',(a.x+b.x)/2,(a.y+b.y)/2,-f);}
  }
  crossed.sort((a,b)=>a.time-b.time||a.b.id-b.b.id);
  for(const {b,time} of crossed){b.arrived=true;b.arrival=time;b.arrivalRank=race.arrivals.length+1;race.arrivals.push(b);placeInBowl(race,b)}
@@ -147,13 +147,13 @@ function stepBowl(race,dt=DT){
  const a=Math.atan2(b.by,b.bx),h1=slope(r),h2=-h1/122;
  // Gravity projected onto a real, curved 3D surface with rolling resistance.
  // Angular momentum and wall impacts produce changes of speed and direction.
- const rough=.5+.5*Math.sin(a*4+r*.035),drag=.11+.115*rough+clamp((b.bowlAge-25)*.015,0,.23);
+ const rough=.5+.5*Math.sin(a*4+r*.035),drag=.14+.140*rough+clamp((b.bowlAge-20)*.019,0,.29);
  const ar=-(h1*h1*vt*vt/r+BOWL_G*h1+h1*h2*vr*vr)/(1+h1*h1)-drag*vr;
  const at=-drag*vt;
  b.bvx+=(ar*nx+at*tx)*dt;b.bvy+=(ar*ny+at*ty)*dt;
- const v=Math.hypot(b.bvx,b.bvy);if(v>920){b.bvx*=920/v;b.bvy*=920/v}
+ const v=Math.hypot(b.bvx,b.bvy);if(v>1250){b.bvx*=1250/v;b.bvy*=1250/v}
  b.bx+=b.bvx*dt;b.by+=b.bvy*dt;
- const nr=Math.hypot(b.bx,b.by);if(nr>BR-R){const px=b.bx/nr,py=b.by/nr,v=b.bvx*px+b.bvy*py;b.bx=px*(BR-R);b.by=py*(BR-R);if(v>0){b.bvx-=1.72*v*px;b.bvy-=1.72*v*py;if(v>125)event(race,b,'rim',b.bx,b.by)}}
+ const nr=Math.hypot(b.bx,b.by);if(nr>BR-R){const px=b.bx/nr,py=b.by/nr,v=b.bvx*px+b.bvy*py;b.bx=px*(BR-R);b.by=py*(BR-R);if(v>0){b.bvx-=1.86*v*px;b.bvy-=1.86*v*py;if(v>95)event(race,b,'rim',b.bx,b.by,v)}}
  syncZ(b);
  if(nr<=HOLE-R*.30){const ratio=clamp((r-(HOLE-R*.30))/(r-nr||1),0,1);crossed.push({b,time:race.time-dt+ratio*dt});}
  }
@@ -166,9 +166,9 @@ function stepBowl(race,dt=DT){
  a.bx-=nx*pen;a.by-=ny*pen;b.bx+=nx*pen;b.by+=ny*pen;
  const relative=(b.bvx-a.bvx)*nx+(b.bvy-a.bvy)*ny+(b.bvz-a.bvz)*nz;
  if(relative<0){
-  const impulse=-(1+.97)*relative/2;
+  const impulse=-(1+1.05)*relative/2;
   const apply=(p,j)=>{const r=Math.max(1,Math.hypot(p.bx,p.by)),sx=p.bx/r,sy=p.by/r,h=slope(r),jz=j*nz,jr=j*(nx*sx+ny*sy);const adjusted=(jr+h*jz)/(1+h*h);p.bvx+=j*nx+(adjusted-jr)*sx;p.bvy+=j*ny+(adjusted-jr)*sy;};
-  apply(a,-impulse);apply(b,impulse);if(relative<-58)event(race,b,'clash',(a.bx+b.bx)/2,(a.by+b.by)/2)
+  apply(a,-impulse);apply(b,impulse);if(relative<-55)event(race,b,'clash',(a.bx+b.bx)/2,(a.by+b.by)/2,-relative)
  }
  syncZ(a);syncZ(b);
  }
@@ -182,7 +182,7 @@ if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
 let names=Array.from({length:6},(_,i)=>`チーム ${i+1}`);
 try{const saved=JSON.parse(localStorage.getItem('marble-race-2026'));if(Array.isArray(saved)&&saved.length>=2&&saved.length<=24&&saved.every(n=>typeof n==='string'))names=saved.map(n=>n.slice(0,36))}catch{}
-let race=makeRace(names),state='setup',paused=false,countdownStart=0,goUntil=0,acc=0,last=performance.now(),camera=0,scale=1,ox=0,viewY=800,cameraMode=0,finishUntil=0,uiNext=0,particles=[],toastTimer=0,frameW=0,frameH=0,transitionTime=0,transitionOrigin=null,transitionOverview=false,finalZoom=1,finishDelay=0,shake=0,duelAnnounced=false,muted=false,ac=null,lastSfx=0;
+let race=makeRace(names),state='setup',paused=false,countdownStart=0,goUntil=0,acc=0,last=performance.now(),camera=0,scale=1,ox=0,viewY=800,cameraMode=0,finishUntil=0,uiNext=0,particles=[],shockwaves=[],toastTimer=0,frameW=0,frameH=0,transitionTime=0,transitionOrigin=null,transitionOverview=false,finalZoom=1,finishDelay=0,shake=0,duelAnnounced=false,muted=false,ac=null,master=null,noiseBuffer=null,rollingGain=null,rollingFilter=null,lastSfx=0,lastSfxKind={},lastZoneSfx='';
 const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor(t*10)%10;return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`};
 const finalView=()=>['transition','final','finishing','finished'].includes(state);
 const activeState=()=>['racing','transition','final'].includes(state);
@@ -192,12 +192,79 @@ function renderTeams(){const box=$('teamFields');box.replaceChildren();names.for
 function save(){try{localStorage.setItem('marble-race-2026',JSON.stringify(names))}catch{}}
 function preview(){race=makeRace(names.map((n,i)=>n.trim()||`チーム ${i+1}`));camera=0;updateUI()}
 function changeCount(n){if(n<2||n>24||state!=='setup')return;while(names.length<n)names.push(`チーム ${names.length+1}`);names.length=n;save();preview();renderTeams()}
-function openSetup(){state='setup';paused=false;particles=[];transitionOrigin=null;$('setup').hidden=false;$('resultOverlay').hidden=true;$('countdown').hidden=true;$('finishToast').hidden=true;renderTeams();preview()}
-function armSound(){if(muted)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
-function sound(kind){if(muted||!ac||ac.state!=='running')return;const now=ac.currentTime;const important=['arrival','drop','winner','duel','go'].includes(kind);if(!important&&now-lastSfx<.085)return;lastSfx=now;
- const p={hit:[155,45,.13,.055,'triangle'],hammer:[98,31,.25,.11,'sawtooth'],bumper:[430,130,.13,.055,'sine'],gift:[260,40,.28,.10,'triangle'],boost:[120,720,.23,.055,'sine'],arrival:[280,740,.13,.055,'sine'],drop:[400,55,.26,.07,'triangle'],winner:[95,980,.55,.09,'sine'],duel:[80,260,.38,.085,'triangle'],go:[240,840,.23,.06,'sine'],clash:[190,66,.12,.065,'triangle'],rim:[120,45,.14,.055,'triangle']}[kind];if(!p)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=p[4];o.frequency.setValueAtTime(p[0],now);o.frequency.exponentialRampToValueAtTime(p[1],now+p[2]);g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(p[3],now+.018);g.gain.exponentialRampToValueAtTime(.001,now+p[2]);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+p[2]+.015)}catch{}
+function openSetup(){state='setup';paused=false;particles=[];shockwaves=[];transitionOrigin=null;$('setup').hidden=false;$('resultOverlay').hidden=true;$('countdown').hidden=true;$('finishToast').hidden=true;renderTeams();preview()}
+// Original procedural sound design: layered percussion, filtered noise, glass
+// resonances and pitch sweeps. No external media or background music.
+function armSound(){
+ if(muted)return;
+ try{
+  if(!ac){
+   ac=new (window.AudioContext||window.webkitAudioContext)();
+   master=ac.createGain();master.gain.value=.68;
+   const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=12;compressor.ratio.value=5;compressor.attack.value=.005;compressor.release.value=.15;
+   master.connect(compressor);compressor.connect(ac.destination);
+   const sr=ac.sampleRate;noiseBuffer=ac.createBuffer(1,Math.ceil(sr*1.6),sr);const data=noiseBuffer.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+   const roller=ac.createBufferSource();roller.buffer=noiseBuffer;roller.loop=true;
+   rollingFilter=ac.createBiquadFilter();rollingFilter.type='bandpass';rollingFilter.frequency.value=700;rollingFilter.Q.value=.65;
+   rollingGain=ac.createGain();rollingGain.gain.value=.0001;roller.connect(rollingFilter);rollingFilter.connect(rollingGain);rollingGain.connect(master);roller.start();
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  master.gain.setTargetAtTime(.68,ac.currentTime,.025);
+ }catch{}
 }
-function start(){armSound();names=names.map((n,i)=>n.trim()||`チーム ${i+1}`);save();race=makeRace(names);state='countdown';paused=false;countdownStart=performance.now();goUntil=0;finishUntil=0;camera=0;cameraMode=0;particles=[];acc=0;transitionTime=0;transitionOrigin=null;transitionOverview=false;finalZoom=1;finishDelay=0;duelAnnounced=false;shake=0;uiNext=0;$('setup').hidden=true;$('resultOverlay').hidden=true;$('finishToast').hidden=true;$('countdown').hidden=false;$('countText').textContent='3';updateUI()}
+function tone(t,f0,f1,dur,amp,type='sine',delay=0,attack=.008){
+ const at=t+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+ o.frequency.setValueAtTime(Math.max(18,f0),at);o.frequency.exponentialRampToValueAtTime(Math.max(18,f1),at+dur);
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),at+Math.min(attack,dur*.3));g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.01);
+}
+function burst(t,dur,amp,type='lowpass',f0=1400,f1=f0,delay=0,q=.8){
+ if(!noiseBuffer)return;const at=t+delay,src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuffer;f.type=type;f.Q.value=q;
+ f.frequency.setValueAtTime(Math.max(30,f0),at);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),at+dur);
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(amp,at+Math.min(.014,dur*.25));g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+ src.connect(f);f.connect(g);g.connect(master);src.start(at,Math.random()*.28);src.stop(at+dur+.01);
+}
+function sound(kind,strength=0){
+ if(muted||!ac||!master||ac.state!=='running')return;
+ const now=ac.currentTime,important=['entry','land','drop','winner','duel','go','count','zone'].includes(kind),energy=clamp(.75+strength/500,.75,1.25);
+ if(!important&&(now-lastSfx<.045||now-(lastSfxKind[kind]??-100)<.075))return;
+ if(!important)lastSfx=now;lastSfxKind[kind]=now;
+ const T=(a,b,d,v,type='sine',delay=0,attack=.008)=>tone(now,a,b,d,v*energy,type,delay,attack);
+ const N=(d,v,type='lowpass',f0=1400,f1=f0,delay=0,q=.8)=>burst(now,d,v*energy,type,f0,f1,delay,q);
+ try{
+  switch(kind){
+   case 'count': T(760,540,.13,.15,'triangle');N(.07,.055,'highpass',2600,1400);break;
+   case 'go': T(105,540,.32,.28,'triangle');T(280,1160,.38,.13,'sine',.035);N(.42,.24,'bandpass',450,3800,0,.8);T(80,37,.21,.30,'sine');break;
+   case 'zone': T(160,440,.24,.12,'triangle');N(.30,.12,'bandpass',520,2700);break;
+   case 'bumper': T(1020,360,.12,.19,'triangle');T(510,150,.09,.12,'sine');N(.055,.13,'highpass',3100,1750);break;
+   case 'hit': T(200,75,.11,.15,'triangle');N(.09,.14,'bandpass',1200,450);break;
+   case 'trackClash': T(790,480,.11,.14,'sine');T(300,190,.075,.13,'triangle');N(.055,.12,'highpass',3300,1700);break;
+   case 'hammer': T(105,33,.28,.40,'sine');T(510,170,.17,.16,'triangle');T(1110,620,.14,.10,'sine');N(.29,.36,'lowpass',1800,260);N(.07,.20,'highpass',2500,1400);break;
+   case 'gift': T(112,30,.40,.43,'sine');N(.48,.43,'lowpass',2100,180);N(.13,.20,'highpass',4000,1100);T(850,260,.25,.12,'triangle',.035);break;
+   case 'boost': T(160,1380,.32,.18,'triangle');T(120,42,.20,.22,'sine');N(.33,.30,'bandpass',500,3400,0,.65);break;
+   case 'entry': T(115,520,.24,.16,'triangle');N(.25,.17,'bandpass',350,2300);break;
+   case 'land': // The bowl's resonant body takes the impact, then rings out.
+    T(100,31,.48,.45,'sine');T(255,83,.28,.19,'triangle');N(.43,.40,'lowpass',1700,190);N(.12,.24,'highpass',3200,1400);
+    T(670,460,.28,.14,'sine',.055);T(1230,790,.17,.075,'sine',.068);break;
+   case 'clash': T(960,490,.11,.22,'sine');T(530,250,.13,.14,'triangle');T(155,59,.12,.18,'sine');N(.10,.18,'highpass',3200,1450);break;
+   case 'rim': T(170,58,.20,.25,'triangle');T(460,285,.16,.10,'sine');N(.17,.20,'bandpass',900,260);break;
+   case 'drop': T(770,48,.36,.24,'sine');N(.34,.19,'bandpass',2500,380);T(85,30,.22,.30,'sine',.13);break;
+   case 'duel': T(65,35,.55,.34,'sine');T(130,680,.52,.17,'triangle');N(.54,.22,'bandpass',200,3100);break;
+   case 'winner': T(90,28,.65,.45,'sine');N(.74,.36,'lowpass',2500,350);T(180,1250,.70,.20,'triangle',.05,.035);N(.58,.22,'highpass',3500,5400,.13);T(1280,740,.65,.105,'sine',.26,.02);break;
+  }
+ }catch{}
+}
+function updateRolling(){
+ if(!ac||!rollingGain||!rollingFilter)return;
+ let speed=0,amount=0;
+ if(!muted&&!paused&&activeState()){
+  const bowl=race.balls.filter(b=>b.arrived&&!b.done),track=race.balls.filter(b=>!b.arrived);
+  if(bowl.length){speed=bowl.reduce((v,b)=>v+Math.hypot(b.bvx,b.bvy,b.bvz),0)/bowl.length;amount=clamp(.009+speed/7000+bowl.length*.002,.009,.13);}
+  else if(track.length){speed=track.reduce((v,b)=>v+Math.hypot(b.vx,b.vy),0)/track.length;amount=clamp(speed/15000,.002,.052);}
+ }
+ try{rollingGain.gain.setTargetAtTime(Math.max(.0001,amount),ac.currentTime,.045);rollingFilter.frequency.setTargetAtTime(340+speed*1.65,ac.currentTime,.08)}catch{}
+}
+function start(){armSound();names=names.map((n,i)=>n.trim()||`チーム ${i+1}`);save();race=makeRace(names);state='countdown';paused=false;countdownStart=performance.now();goUntil=0;finishUntil=0;camera=0;cameraMode=0;particles=[];shockwaves=[];lastZoneSfx='';acc=0;transitionTime=0;transitionOrigin=null;transitionOverview=false;finalZoom=1;finishDelay=0;duelAnnounced=false;shake=0;uiNext=0;$('setup').hidden=true;$('resultOverlay').hidden=true;$('finishToast').hidden=true;$('countdown').hidden=false;$('countText').textContent='3';sound('count');updateUI()}
 function askReset(){if(activeState()||state==='countdown'){if(!confirm('現在のレースを中止して、最初からやり直しますか？'))return}start()}
 function displayRanks(){const ordered=getRanking(),isFinal=finalView();const list=$('leaderboard'),frag=document.createDocumentFragment();ordered.forEach((b,i)=>{const li=document.createElement('li');li.className='rank'+(i===0?' first':'')+(isFinal&&b.done?' done':'');const n=document.createElement('span');n.className='num';n.textContent=isFinal&&!b.done?'—':String(isFinal?b.rank:i+1).padStart(2,'0');const label=document.createElement('span');label.className='name';label.title=b.name;label.textContent=b.name;const p=document.createElement('span');p.className='progress';p.textContent=isFinal?b.done?(b.rank===1?'WIN':'OUT'):b.arrived?'旋回':'走行':b.arrived?'到着':Math.floor(clamp((b.y-140)/(FINISH-140),0,1)*100)+'%';li.append(n,marble(b),label,p);frag.append(li)});const old=list.scrollTop;list.replaceChildren(frag);list.scrollTop=old}
 function updateUI(){const ranking=getRanking(),lead=ranking[0],isFinal=finalView(),survivors=race.balls.length-race.falls.length,remaining=race.balls.length-race.arrivals.length;
@@ -208,23 +275,46 @@ function updateUI(){const ranking=getRanking(),lead=ranking[0],isFinal=finalView
  $('sideStatus').textContent=state==='setup'?'開始待ち':state==='countdown'?'まもなく開始':state==='finished'||state==='finishing'?'発表順 確定':paused?'一時停止':isFinal?(remaining?`前半コースに ${remaining} チーム`:'最後に落ちた玉が1位'):'前半レース中';
  $('rankHeading').textContent=isFinal?'走行・旋回 / 確定順位':'前半レース順位';
  $('pauseBtn').disabled=!activeState();$('pauseBtn').textContent=paused?'▶ 再開':'Ⅱ 一時停止';$('resetBtn').disabled=state==='setup';$('cameraBtn').disabled=state!=='racing';$('cameraBtn').textContent=isFinal?'カメラ: 3D決勝':['カメラ: 先頭','カメラ: 全体','カメラ: 最後尾'][cameraMode];$('cameraTag').textContent=isFinal?'3D / SPIRAL CAM':['AUTO / LEADER','COURSE OVERVIEW','AUTO / LAST'][cameraMode];
- const target=ranking.find(b=>!b.arrived)||lead,zone=isFinal?{tag:'FINAL / LAST SPIRAL',name:survivors===0?'決着！':remaining?'到着した玉から即参加！':survivors===2?'一騎打ち！':survivors===1?'最後のビー玉！':'最後まで生き残れ！'}:ZONES.filter(z=>target.y>=z.y).at(-1)||ZONES[0];$('zoneNum').textContent=zone.tag;$('zoneName').textContent=zone.name;displayRanks()
+ const target=ranking.find(b=>!b.arrived)||lead,zone=isFinal?{tag:'FINAL / LAST SPIRAL',name:survivors===0?'決着！':remaining?'到着した玉から即参加！':survivors===2?'一騎打ち！':survivors===1?'最後のビー玉！':'最後まで生き残れ！'}:ZONES.filter(z=>target.y>=z.y).at(-1)||ZONES[0];$('zoneNum').textContent=zone.tag;$('zoneName').textContent=zone.name;if(state==='racing'&&zone.tag!==lastZoneSfx){if(lastZoneSfx)sound('zone');lastZoneSfx=zone.tag}displayRanks();updateRolling()
 }
-function showCount(txt){const el=$('countText');if(el.textContent===txt)return;el.textContent=txt;el.style.animation='none';void el.offsetWidth;el.style.animation='';}
+function showCount(txt){const el=$('countText');if(el.textContent===txt)return;el.textContent=txt;el.style.animation='none';void el.offsetWidth;el.style.animation='';if(/^\d+$/.test(txt))sound('count');}
 function banner(label,name,duration=1900){$('finishLabel').textContent=label;$('finishName').textContent=name;$('finishToast').hidden=false;finishUntil=performance.now()+duration}
 function puff(x,y,color,count,kind,space='track'){
- for(let i=0;i<count;i++){const a=Math.random()*TAU,s=(kind==='gift'?150:85)+Math.random()*240;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.65,max:.9,c:kind==='gift'?COLORS[Math.floor(Math.random()*COLORS.length)]:color,size:2+Math.random()*7,space,kind})}
+ const dramatic=['gift','land','clash'].includes(kind),colors=kind==='gift'?COLORS:[color,'#fff3c4','#ffd77e'];
+ for(let i=0;i<count;i++){const a=Math.random()*TAU,s=(dramatic?175:80)+Math.random()*(dramatic?350:250);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*(dramatic?.85:.55),max:1.2,c:colors[Math.floor(Math.random()*colors.length)],size:2+Math.random()*(dramatic?9:6),space,kind})}
 }
-function handleEvents(){for(const e of race.events){if(e.kind!=='assist'){const space=['clash','rim'].includes(e.kind)?'bowl':'track';puff(e.x,e.y,e.color,e.kind==='gift'?30:e.kind==='hammer'?18:e.kind==='clash'?18:11,e.kind,space);if(['hammer','gift','clash'].includes(e.kind)){shake=Math.max(shake,e.kind==='clash'?3:5)}sound(e.kind)}}race.events.length=0}
-function arriveOne(b){if(b.arrivalRank===1)banner('SPIRAL OPEN / 先頭が突入',b.name,2000);sound('arrival');puff(b.x,FINISH,b.color,16,'hit')}
-function fallOne(b){const rank=b.rank;puff(b.bx,b.by,b.color,rank===1?60:22,rank===1?'gift':'clash','bowl');sound(rank===1?'winner':'drop');banner(rank===1?'✦ WINNER ✦':`${rank}位 確定 / 脱落`,b.name,rank===1?3200:1250);shake=Math.max(shake,rank===1?8:3)}
+function shock(x,y,color,energy=1){shockwaves.push({x,y,color,energy,age:0,life:.60+energy*.13})}
+function handleEvents(){
+ for(const e of race.events){if(e.kind==='assist')continue;
+ const space=['clash','rim'].includes(e.kind)?'bowl':'track',power=clamp((e.strength||0)/420,.2,1.2);
+ const count=e.kind==='gift'?44:e.kind==='hammer'?29:e.kind==='clash'?Math.round(20+power*16):e.kind==='trackClash'?15:13;
+ puff(e.x,e.y,e.color,count,e.kind,space);
+ if(e.kind==='clash'){shake=Math.max(shake,4+power*9);shock(e.x,e.y,e.color,.5+power*.65)}
+ if(e.kind==='hammer'||e.kind==='gift')shake=Math.max(shake,e.kind==='gift'?11:8);
+ if(e.kind==='rim')shake=Math.max(shake,3+power*5);
+ sound(e.kind,e.strength)
+ }
+ race.events.length=0
+}
+function arriveOne(b){
+ if(b.arrivalRank===1)banner('SPIRAL OPEN / 先頭が突入',b.name,2000);
+ sound('entry',Math.abs(b.vy));puff(b.x,FINISH,b.color,26,'hit');
+}
+function landOne(b){
+ b.landingShown=true;const speed=Math.hypot(b.bvx,b.bvy,b.bvz);
+ // Synchronized with the end of the short visible entry descent. Physics has
+ // already begun on entry; the visual landing never delays the race.
+ shake=Math.max(shake,clamp(22+speed*.022,27,40));
+ sound('land',speed);puff(b.bx,b.by,b.color,48,'land','bowl');shock(b.bx,b.by,b.color,1.5)
+}
+function fallOne(b){const rank=b.rank;puff(b.bx,b.by,b.color,rank===1?84:29,rank===1?'gift':'clash','bowl');shock(b.bx,b.by,rank===1?'#ffe2a0':b.color,rank===1?1.65:.75);sound(rank===1?'winner':'drop');banner(rank===1?'✦ WINNER ✦':`${rank}位 確定 / 脱落`,b.name,rank===1?3200:1250);shake=Math.max(shake,rank===1?24:7)}
 function showResults(){state='finished';paused=false;$('finishToast').hidden=true;$('winnerName').textContent=race.order[0].name;$('winnerTime').textContent=`最後まで生存 / ${fmt(race.order[0].finish)}`;const list=$('resultList');list.replaceChildren();race.order.forEach((b,i)=>{const li=document.createElement('li'),rank=document.createElement('b'),name=document.createElement('span'),time=document.createElement('time');rank.textContent=`${i+1}番`;name.textContent=b.name;time.textContent=`前半${b.arrivalRank}位 / ${fmt(b.finish)}`;li.append(rank,marble(b),name,time);list.append(li)});$('resultOverlay').hidden=false;updateUI()}
 function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2400)}
 $('minus').onclick=()=>changeCount(names.length-1);$('plus').onclick=()=>changeCount(names.length+1);$('clearNames').onclick=()=>{names=names.map((_,i)=>`チーム ${i+1}`);save();preview();renderTeams()};$('startBtn').onclick=start;
 $('settingsBtn').onclick=()=>{if((activeState()||state==='countdown')&&!confirm('現在のレースを中止して、チーム設定に戻りますか？'))return;openSetup()};
 $('pauseBtn').onclick=()=>{if(activeState()){paused=!paused;acc=0;updateUI()}};$('resetBtn').onclick=askReset;$('retryBtn').onclick=start;$('newBtn').onclick=openSetup;
 $('cameraBtn').onclick=()=>{if(state==='racing'){cameraMode=(cameraMode+1)%3;updateUI()}};
-$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇 SE OFF':'🔊 SE ON';if(!muted)armSound()};
+$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'🔇 SE OFF':'🔊 SE ON';if(!muted)armSound();else if(master&&ac)try{master.gain.setTargetAtTime(.0001,ac.currentTime,.025)}catch{};updateRolling()};
 $('fullBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('ブラウザの全画面機能をお使いください')}catch{toast('全画面表示に切り替えられませんでした')}};
 document.addEventListener('fullscreenchange',()=>{$('fullBtn').textContent=document.fullscreenElement?'⛶ 全画面解除':'⛶ 全画面'});
 $('copyBtn').onclick=async()=>{const text='【Christmas Game Jam 2026 発表順】\n'+race.order.map((b,i)=>`${i+1}. ${b.name}（${fmt(b.finish)}）`).join('\n');try{await navigator.clipboard.writeText(text);toast('発表順をコピーしました')}catch{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'発表順をコピーしました':'コピーできませんでした')}};
@@ -313,22 +403,31 @@ function drawBowl(g,entryBlend=false){
  // Polished metallic rim and golden hole boundary.
  ring(g,BR+2,surfaceHeight(BR)+4,'#4e2d2e',Math.max(1,7*g.s));ring(g,BR+1,surfaceHeight(BR)+6,'#f6c975',Math.max(1,3.2*g.s));ring(g,HOLE+2,1.0,'#e6b265',Math.max(1,g.s*3.4));
  for(let i=0;i<24;i++){const a=i*TAU/24,p=worldPoint(g,BR-12,a,surfaceHeight(BR-12)+2);ellipse(p.x,p.y,Math.max(.9,2.3*p.k),i%2?'#ffd784':'#92e3bb')}
+ // Expanding shock rings are projected on the real funnel surface.
+ for(const wave of shockwaves){
+  const t=clamp(wave.age/wave.life,0,1),rad=(12+Math.pow(t,.72)*105)*wave.energy;
+  ctx.save();ctx.globalAlpha=(1-t)*.88;ctx.strokeStyle=wave.color;ctx.lineWidth=Math.max(1,(4.8*(1-t)+1.1)*g.s);
+  ctx.beginPath();for(let i=0;i<=56;i++){const a=i*TAU/56,x=wave.x+Math.cos(a)*rad,y=wave.y+Math.sin(a)*rad;const p=project(g,x,y,surfaceHeight(Math.min(BR,Math.hypot(x,y)))+4);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}ctx.stroke();ctx.globalAlpha=(1-t)*.45;ctx.strokeStyle='#fff5d0';ctx.lineWidth=Math.max(.7,g.s*1.3);ctx.stroke();ctx.restore()
+ }
  // Actual spin trails use the previous XYZ points; balls sort far to near.
  const bList=race.balls.filter(b=>b.arrived&&(!b.done||race.time-b.finish<.55)).map(b=>{
   const age=race.time-b.entryAt,drop=b.done?clamp((race.time-b.finish)/.55,0,1):0;
-  const x=b.done?lerp(b.bx,0,drop):b.bx,y=b.done?lerp(b.by,0,drop):b.by,z=b.done?lerp(R,-80,drop):b.bz+(age<.28?45*(1-age/.28):0);
+  const x=b.done?lerp(b.bx,0,drop):b.bx,y=b.done?lerp(b.by,0,drop):b.by,z=b.done?lerp(R,-80,drop):b.bz+(age<.30?45*(1-age/.30):0);
   return {b,p:project(g,x,y,z),shadow:project(g,x,y,surfaceHeight(Math.hypot(x,y))+.5),drop,age}
  }).sort((a,b)=>b.p.depth-a.p.depth);
  for(const item of bList){
   const {b,p,shadow,drop,age}=item;
-  if(!b.done){for(let i=0;i<b.spiralTrail.length;i++){
-   const v=b.spiralTrail[i],q=project(g,v.x,v.y,v.z);
-   ellipse(q.x,q.y,Math.max(.5,R*q.k*.40*(i+1)/b.spiralTrail.length),b.color+Math.floor(16+i*3).toString(16).padStart(2,'0'));
+  if(!b.done){
+  const velocity=Math.hypot(b.bvx,b.bvy,b.bvz),power=clamp(velocity/750,.25,1),trail=b.spiralTrail;
+  for(let i=0;i<trail.length;i++){
+   const v=trail[i],q=project(g,v.x,v.y,v.z),fade=(i+1)/trail.length;
+   if(i>0){const prev=trail[i-1],a=project(g,prev.x,prev.y,prev.z);line(a.x,a.y,q.x,q.y,b.color+Math.floor(fade*power*105+13).toString(16).padStart(2,'0'),Math.max(.7,R*q.k*fade*.78*power));if(velocity>430)line(a.x,a.y,q.x,q.y,'#ffffff40',Math.max(.4,R*q.k*.15*fade))}
+   ellipse(q.x,q.y,Math.max(.5,R*q.k*.28*fade),b.color+Math.floor(16+i*3).toString(16).padStart(2,'0'));
   }
   oval(shadow.x,shadow.y,Math.max(.8,R*shadow.k*.92),Math.max(.5,R*shadow.k*.35),'#0005')}
   let px=p.x,py=p.y;
   // Blend the first visible motion from the 2D entrance rather than teleporting.
-  if(entryBlend&&age<.34){const f=smooth(age/.34);px=lerp(g.cx+(b.entryX-W/2)*g.s,px,f);py=lerp(g.cy+(FINISH-CUPY)*g.s,py,f)}
+  if(entryBlend&&age<.30){const f=smooth(age/.30);px=lerp(g.cx+(b.entryX-W/2)*g.s,px,f);py=lerp(g.cy+(FINISH-CUPY)*g.s,py,f)}
   const r=Math.max(1.5,R*p.k*(1-drop*.55));ctx.save();ctx.globalAlpha=1-drop;
   if(state==='final'&&race.balls.length-race.falls.length<=2&&!b.done){ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(px,py,r+6,0,TAU);ctx.stroke();ctx.setLineDash([])}
   paintMarble(px,py,r,b,!entryBlend&&g.s>=.60&&bList.length<=8&&!b.done);ctx.restore()
@@ -354,7 +453,7 @@ function drawTrack(includeBowl=true,updateCamera=true,alpha=1){
  const geo={cx:ox+W/2*scale,cy:(CUPY-camera)*scale,s:scale,el:.28,yaw:0,focal:2000};if(includeBowl&&geo.cy<frameH+BR*scale*.75&&geo.cy>-BR*scale*.6)drawBowl(geo,true);
  return geo;
 }
-function draw(){if(frameW<2||frameH<2)return;background();ctx.save();if(shake>.2&&!paused){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+function draw(){if(frameW<2||frameH<2)return;background();ctx.save();if(shake>.2&&!paused){const k=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?.30:1;ctx.translate((Math.random()-.5)*shake*k,(Math.random()-.5)*shake*k)}
  if(state==='transition'){
   // First pan down to the bowl, then rotate and zoom the same projected geometry
   // rather than swapping to a different screen.
@@ -381,21 +480,20 @@ function loop(now){const elapsed=Math.min(.1,(now-last)/1000);last=now;
  if(!paused&&activeState()){
   if(state==='transition'){transitionTime+=elapsed;if(transitionTime>=2.55){state='final';cameraMode=0;updateUI()}}
   // Track and bowl advance with one clock, including during the camera move.
-  const duel=state==='final'&&race.arrivals.length===race.balls.length&&race.balls.length-race.falls.length===2;
-  acc+=elapsed*(duel?.85:1);
+  acc+=elapsed;
   while(acc>=DT){
-    acc-=DT;const {arrivals,drops}=stepGame(race);handleEvents();arrivals.forEach(arriveOne);drops.forEach(fallOne);
+    acc-=DT;const {arrivals,drops}=stepGame(race);handleEvents();arrivals.forEach(arriveOne);for(const b of race.balls)if(b.arrived&&!b.done&&!b.landingShown&&race.time-b.entryAt>=.30)landOne(b);drops.forEach(fallOne);
     if(state==='racing'&&race.arrivals.length){transitionOverview=cameraMode===1;state='transition';transitionTime=0;transitionOrigin=null;updateUI()}
     const left=race.balls.length-race.falls.length;
     if(state==='final'&&left===2&&race.arrivals.length===race.balls.length&&!duelAnnounced){duelAnnounced=true;sound('duel');banner('FINAL DUEL','一騎打ち！',1900)}
     if(left===0){state='finishing';finishDelay=0;acc=0;break}
   }
-  for(const b of race.balls){if(!b.arrived){b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift()}else if(!b.done){b.spiralTrail.push({x:b.bx,y:b.by,z:b.bz});if(b.spiralTrail.length>13)b.spiralTrail.shift()}}
+  for(const b of race.balls){if(!b.arrived){b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift()}else if(!b.done){b.spiralTrail.push({x:b.bx,y:b.by,z:b.bz});if(b.spiralTrail.length>17)b.spiralTrail.shift()}}
  }
  if(state==='finishing'){finishDelay+=elapsed;if(finishDelay>2.6)showResults()}
  if(goUntil&&now>goUntil){$('countdown').hidden=true;goUntil=0}
  if(finishUntil&&now>finishUntil){$('finishToast').hidden=true;finishUntil=0}
- if(!paused){for(const p of particles){p.x+=p.vx*elapsed;p.y+=p.vy*elapsed;p.vy+=(p.space==='track'?240:10)*elapsed;p.life-=elapsed}particles=particles.filter(p=>p.life>0);shake*=Math.pow(.83,elapsed*60)}
+ if(!paused){for(const p of particles){p.x+=p.vx*elapsed;p.y+=p.vy*elapsed;p.vy+=(p.space==='track'?240:10)*elapsed;p.life-=elapsed}particles=particles.filter(p=>p.life>0);for(const w of shockwaves)w.age+=elapsed;shockwaves=shockwaves.filter(w=>w.age<w.life);shake*=Math.pow(.90,elapsed*60)}
  if(now>uiNext){uiNext=now+120;updateUI()}draw();requestAnimationFrame(loop)
 }
 renderTeams();updateUI();requestAnimationFrame(loop);
