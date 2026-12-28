@@ -15,7 +15,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V2.0</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SE ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.0</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SE ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
 <main class="main">
 <section class="arena" id="arena" aria-label="ビー玉レースコース">
 <canvas id="canvas"></canvas>
@@ -23,8 +23,8 @@
 <div class="zoneTag"><small id="zoneNum">START GATE</small><strong id="zoneName">スタート地点</strong></div><div class="cameraTag" id="cameraTag">AUTO CAMERA</div>
 <div class="countdown" id="countdown" hidden><b id="countText">3</b></div>
 <div class="finishToast" id="finishToast" hidden><small id="finishLabel">1st FINISH</small><strong id="finishName"></strong></div>
-<div class="overlay" id="setup"><section class="panel" aria-labelledby="setupTitle"><div class="eyebrow">PRESENTATION ORDER DRAW</div><h2 id="setupTitle">発表順を、<br>レースで決めよう。</h2><p>前半は障害物レース！ 決勝は渦巻きサバイバル。最後に穴に落ちたチームが1位になります。</p><div class="setuphead"><div class="fieldlabel">参加チーム名</div><div class="count"><button id="minus" aria-label="チーム数を減らす">−</button><output id="count">6</output><button id="plus" aria-label="チーム数を増やす">+</button></div></div><div class="teams" id="teamFields"></div><footer><button class="secondary" id="clearNames">名前を初期化</button><button id="startBtn" class="primary">レーススタート ▶</button></footer><div class="hint">2〜24チーム対応。各ビー玉の重さは同じで、スタート位置と初速は毎回ランダムです。停止したビー玉には共通の救済処理が働きます。前半の到着順に応じて決勝の初期位置が決まり、全員到着後に一斉スタートします。</div></section></div>
-<div class="overlay" id="resultOverlay" hidden><section class="panel results" aria-labelledby="resultsTitle"><div class="eyebrow">RACE COMPLETE</div><h2 id="resultsTitle">発表順 決定！</h2><div class="winner"><div class="crown">✦ LAST MARBLE STANDING ✦</div><strong id="winnerName"></strong><span id="winnerTime"></span></div><div class="resultNote">最後に落ちた順 ＝ 発表順</div><ol class="resultlist" id="resultList"></ol><footer><button class="secondary" id="copyBtn">順位をコピー</button><button class="secondary" id="retryBtn">同じチームで再戦</button><button class="primary" id="newBtn">チーム設定へ</button></footer></section></div>
+<div class="overlay" id="setup"><section class="panel" aria-labelledby="setupTitle"><div class="eyebrow">PRESENTATION ORDER DRAW</div><h2 id="setupTitle">発表順を、<br>レースで決めよう。</h2><p>超密集の障害物レースから、そのまま3D渦巻きへ！ 最後に穴に落ちたチームが1位になります。</p><div class="setuphead"><div class="fieldlabel">参加チーム名</div><div class="count"><button id="minus" aria-label="チーム数を減らす">−</button><output id="count">6</output><button id="plus" aria-label="チーム数を増やす">+</button></div></div><div class="teams" id="teamFields"></div><footer><button class="secondary" id="clearNames">名前を初期化</button><button id="startBtn" class="primary">レーススタート ▶</button></footer><div class="hint">2〜24チーム対応。各ビー玉の重さは同じで、スタート位置と初速は毎回ランダムです。停止したビー玉には共通の救済処理が働きます。到着した玉からすぐに3Dのすり鉢へ入り、先に入った玉も後続を待たず旋回します。入場速度が渦巻きの動きに影響します。</div></section></div>
+<div class="overlay" id="resultOverlay" hidden><section class="panel results" aria-labelledby="resultsTitle"><div class="eyebrow">RACE COMPLETE</div><h2 id="resultsTitle">発表順 決定！</h2><div class="winner"><div class="crown">✦ LAST MARBLE STANDING ✦</div><strong id="winnerName"></strong><span id="winnerTime"></span></div><div class="resultNote">最後まで落ちなかった順 ＝ 発表順</div><ol class="resultlist" id="resultList"></ol><footer><button class="secondary" id="copyBtn">順位をコピー</button><button class="secondary" id="retryBtn">同じチームで再戦</button><button class="primary" id="newBtn">チーム設定へ</button></footer></section></div>
 </section>
 <aside class="side"><div class="sideHead"><div><small>LIVE STANDINGS</small><h2 id="rankHeading">前半レース順位</h2></div><span id="finishCount">0 / 6 到着</span></div><ol class="leaderboard" id="leaderboard"></ol><div class="sideFoot"><span>レース進行</span><b id="sideStatus">開始待ち</b></div></aside>
 </main>
@@ -32,9 +32,9 @@
 </div><div id="toast" class="toast" role="status" hidden></div>
 <script>
 'use strict';
-// v2.0: fixed-timestep circle/capsule race + planar bowl dynamics.
+// v3.0: continuous 2D obstacle race and 3D surface-constrained bowl dynamics.
 // No external assets, libraries or servers are needed.
-const W=760, FINISH=9550, R=15, DT=1/120, G=740, MAX=650, BR=306, HOLE=39, CUPY=FINISH+290;
+const W=760, FINISH=9550, R=15, DT=1/120, G=740, MAX=700, BR=330, HOLE=36, CUPY=FINISH+315, DEPTH=146, BOWL_G=570;
 const TAU=Math.PI*2;
 const COLORS=['#ef6268','#69d9ff','#f5c75d','#74e09d','#ac96ff','#f789cb','#ffa165','#71f2d7','#b9d05c','#6785ff','#f3e8d6','#d66cff','#e65d39','#5ed9a8','#63a9cf','#f2b7e9','#9e7f68','#f5e97b','#b3d8ff','#f099af','#8de6c9','#f7a946','#d4a7fe','#f4f5f5'];
 const ZONES=[{y:0,name:'スタートゲート',tag:'START GATE'},{y:350,name:'スーパーピンボール',tag:'01 / SUPER PINBALL'},{y:2060,name:'巨大回転ハンマー',tag:'02 / HAMMER STORM'},{y:4020,name:'運命の分岐路',tag:'03 / FORKED FATE'},{y:5950,name:'プレゼント大爆発',tag:'04 / GIFT BLAST'},{y:7730,name:'回転ゲート & 大ジャンプ',tag:'05 / FINAL GATE'},{y:9200,name:'最終ステージへ',tag:'FINAL / SPIRAL ENTRANCE'}];
@@ -44,28 +44,29 @@ function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(
 function makeCourse(){
  const items=[];const add=o=>items.push({...o,id:items.length}); const peg=(x,y,r=16,boost=false)=>add({type:boost?'bumper':'peg',x,y,r});
  const beam=(x,y,len,angle,r=12,omega=0,arms=1,type='beam')=>add({type,x,y,len,angle,r,omega,arms});
- for(let row=0;row<5;row++)for(let i=0;i<5;i++){let x=78+i*145+(row%2)*53;if(x<690)peg(x,495+row*290,row%2?26:22,true)}
- // Two-ended rotating sledge hammers, velocity transferred at point of contact.
- for(let i=0;i<4;i++){let x=i%2?518:242;beam(x,2220+i*440,300,0.45+i*.72,16,i%2?-1.6:1.55,1,'hammer');peg(i%2?105:655,2440+i*440,20)}
- // A fork: divider and racing lanes. Right lane contains high-risk accelerating pads.
- beam(380,4370,520,Math.PI/2,13);beam(380,4890,520,Math.PI/2,13);beam(380,5410,520,Math.PI/2,13);
- beam(278,4135,210,-.45,13);beam(482,4135,210,.45,13);
- for(let i=0;i<4;i++){beam(i%2?250:130,4550+i*330,190,i%2?-.42:.42,13);peg(i%2?625:495,4530+i*330,29,true)}
- add({type:'pad',x:585,y:5350,r:95});
- // Presents respawn after impact, so they remain accessible to trailing racers.
- for(let row=0;row<3;row++)for(let col=0;col<3;col++){add({type:'gift',x:140+col*235+(row%2?55:0),y:6110+row*405,r:28});}
- for(let i=0;i<3;i++)beam(i%2?530:230,6280+i*405,235,i*.5,13,i%2?-1:1,2);
- // Rotating gate with a genuine central gap. Same geometry is used for collision and render.
- beam(380,7880,625,.45,15,1.05,1,'gate');beam(380,8450,625,-.44,15,-1.1,1,'gate');
- add({type:'pad',x:190,y:8840,r:120});add({type:'pad',x:570,y:8840,r:120});
- for(let i=0;i<3;i++)peg(220+i*160,9190,20,true);
+ // Tight staggered pinball field: more collisions, multiple escape lanes.
+ for(let row=0;row<9;row++)for(let i=0;i<(row%2?5:6);i++){const x=72+i*121+(row%2)*54;peg(x,465+row*174,row%3===0?25:20,true)}
+ // Interleaved hammers on both sides. Heads overlap some paths, not the entire width.
+ for(let i=0;i<6;i++){let x=i%2?510:250;beam(x,2110+i*325,270,0.45+i*.72,15,i%2?-1.8:1.75,1,'hammer');peg(i%2?95:665,2235+i*325,22,true);peg(380,2250+i*325,16,i%2===0)}
+ // A physical fork with two lanes and tight slalom, right side loaded with launch pads.
+ beam(380,4315,500,Math.PI/2,12);beam(380,4810,500,Math.PI/2,12);beam(380,5305,500,Math.PI/2,12);
+ beam(275,4050,205,-.45,12);beam(485,4050,205,.45,12);
+ for(let i=0;i<6;i++){const y=4350+i*235;beam(i%2?245:130,y,166,i%2?-.45:.45,12);peg(i%2?620:490,y+35,25,true);peg(i%2?100:285,y+110,17)}
+ add({type:'pad',x:585,y:5100,r:87});add({type:'pad',x:555,y:5640,r:110});
+ // More explosive presents, followed by a rotor that scatters the pack.
+ for(let row=0;row<5;row++)for(let col=0;col<4;col++)add({type:'gift',x:93+col*184+(row%2?23:0),y:5995+row*313,r:25});
+ for(let i=0;i<4;i++)beam(i%2?530:230,6150+i*315,218,i*.5,12,i%2?-1.22:1.25,2);
+ // Multiple rotating gates and additional side deflectors; large gaps remain open.
+ for(let i=0;i<3;i++){beam(380,7715+i*515,635,.45-i*.52,14,i%2?-1.25:1.2,1,'gate');peg(125,7870+i*515,24,true);peg(635,7975+i*515,24,true)}
+ add({type:'pad',x:165,y:9000,r:115});add({type:'pad',x:595,y:9000,r:115});
+ for(let row=0;row<2;row++)for(let col=0;col<4;col++)peg(125+col*170+(row?30:0),9200+row*165,18,true);
  return items;
 }
 const COURSE=makeCourse();
 function segments(o,t){const result=[];for(let i=0;i<o.arms;i++){let a=o.angle+o.omega*t+i*Math.PI/o.arms,dx=Math.cos(a),dy=Math.sin(a),half=o.len/2;if(o.type==='gate'){for(const [from,to] of [[-half,-75],[75,half]])result.push({ax:o.x+dx*from,ay:o.y+dy*from,bx:o.x+dx*to,by:o.y+dy*to});}else result.push({ax:o.x-dx*half,ay:o.y-dy*half,bx:o.x+dx*half,by:o.y+dy*half});}return result}
 function makeRace(names,rng=rand){
  const cols=Math.min(names.length,12),slots=shuffle(Array.from({length:names.length},(_,i)=>i),rng);
- return {time:0,bowlTime:0,balls:names.map((name,i)=>{const s=slots[i];return {id:i,name,color:COLORS[i],x:W/2+(s%cols-(cols-1)/2)*49,y:140+Math.floor(s/cols)*42,vx:(rng()-.5)*135,vy:rng()*22,r:R,arrived:false,arrival:0,arrivalRank:0,done:false,finish:0,rank:0,trail:[],spiralTrail:[],bestY:0,stall:0,phase:0,boost:0,hitAt:-100,bx:0,by:0,bvx:0,bvy:0,entryX:0,entryAt:0}}),arrivals:[],falls:[],order:[],rng,events:[],cooldowns:{},bowlReady:false};
+ return {time:0,bowlTime:0,balls:names.map((name,i)=>{const s=slots[i];return {id:i,name,color:COLORS[i],x:W/2+(s%cols-(cols-1)/2)*49,y:140+Math.floor(s/cols)*42,vx:(rng()-.5)*135,vy:rng()*22,r:R,arrived:false,arrival:0,arrivalRank:0,done:false,finish:0,rank:0,trail:[],spiralTrail:[],bestY:0,stall:0,phase:0,boost:0,hitAt:-100,bx:0,by:0,bvx:0,bvy:0,bz:0,bvz:0,bowlAge:0,entryX:0,entryAt:0,dropRadius:0}}),arrivals:[],falls:[],order:[],rng,events:[],cooldowns:{},bowlReady:false,bowlStartTime:0};
 }
 function bounce(b,nx,ny,penetration,ovx=0,ovy=0,e=.72){
  b.x+=nx*(penetration+.05);b.y+=ny*(penetration+.05);
@@ -96,19 +97,26 @@ function hitObstacle(race,b,o,t){
  if(o.type==='hammer')for(const [x,y] of [[s.ax,s.ay],[s.bx,s.by]]){const hit=circleHit(b,x,y,36,-o.omega*(y-o.y),o.omega*(x-o.x),1.04);if(hit&&hit.v<-100){b.vx+=hit.nx*205;b.vy+=hit.ny*205;event(race,b,'hammer',x,y)}}
  }
 }
+// Analytic 3D funnel surface. The rim is high; the slope steepens toward the hole.
+const slopeNorm=1-Math.exp(-(BR-HOLE)/122);
+function surfaceHeight(r){return DEPTH*(1-Math.exp(-Math.max(0,r-HOLE)/122))/slopeNorm}
+function slope(r){return (DEPTH/(122*slopeNorm))*Math.exp(-Math.max(0,r-HOLE)/122)}
+function heightBall(b){const r=Math.hypot(b.bx,b.by);return surfaceHeight(r)+R}
+function syncZ(b){const r=Math.max(1,Math.hypot(b.bx,b.by)),vr=(b.bx*b.bvx+b.by*b.bvy)/r;b.bz=surfaceHeight(r)+R;b.bvz=slope(r)*vr}
 function placeInBowl(race,b){
- const i=b.arrivalRank-1,N=race.balls.length;
- // Earlier entrants have a modest radial advantage, not a guaranteed placing.
- const a=(i*2.399963229728653+race.rng()*.12+race.angleOffset)%TAU;
- const radius=BR-48-Math.min(25,8*(N-1))*(i/Math.max(1,N-1));
- b.bx=Math.cos(a)*radius;b.by=Math.sin(a)*radius;
- const speed=radius*(.85+race.rng()*.9);
- b.bvx=-Math.sin(a)*speed;b.bvy=Math.cos(a)*speed;
- b.entryX=clamp(b.x,35,W-35);b.entryAt=race.time;
+ const r=BR-R-4;
+ const a=Math.PI/2-clamp((b.x-W/2)/(W/2),-.95,.95)*.98;
+ // A fast arrival carries more angular momentum into the bowl, not a scripted rank.
+ const speed=clamp(110+Math.max(0,b.vy)*.43+Math.abs(b.vx)*.20,240,565);
+ const radial=-38-Math.abs(b.vx)*.055;
+ b.bx=Math.cos(a)*r;b.by=Math.sin(a)*r;
+ b.bvx=-Math.sin(a)*speed+Math.cos(a)*radial;b.bvy=Math.cos(a)*speed+Math.sin(a)*radial;
+ b.entryX=clamp(b.x,35,W-35);b.entryAt=race.time;b.bowlAge=0;syncZ(b);
+ if(!race.bowlReady){race.bowlReady=true;race.bowlStartTime=race.time;race.bowlTime=0}
 }
 function stepRace(race,dt=DT){
  race.time+=dt;const active=race.balls.filter(b=>!b.arrived),crossed=[];
- if(race.angleOffset===undefined)race.angleOffset=race.rng()*TAU;
+ 
  for(const b of active){
  const prev=b.y;b.phase=Math.max(0,b.phase-dt);b.boost=Math.max(0,b.boost-dt);b.vy+=G*dt;b.vx*=Math.pow(.993,dt*60);
  const limit=b.boost>0?1200:MAX;b.vx=clamp(b.vx,-limit,limit);b.vy=clamp(b.vy,-limit,limit);
@@ -130,34 +138,46 @@ function stepRace(race,dt=DT){
  for(const {b,time} of crossed){b.arrived=true;b.arrival=time;b.arrivalRank=race.arrivals.length+1;race.arrivals.push(b);placeInBowl(race,b)}
  return crossed.map(c=>c.b);
 }
-function startBowl(race){if(race.arrivals.length!==race.balls.length)throw new Error('All teams must arrive before final');race.bowlReady=true;race.bowlTime=0;for(const b of race.balls){b.spiralTrail=[];b.hitAt=-100}}
 function stepBowl(race,dt=DT){
- if(!race.bowlReady)throw new Error('Final not ready');
- race.time+=dt;race.bowlTime+=dt;const active=race.balls.filter(b=>!b.done),crossed=[];
+ if(!race.bowlReady)return [];
+ race.bowlTime+=dt;const active=race.balls.filter(b=>b.arrived&&!b.done),crossed=[];
  for(const b of active){
+ b.bowlAge+=dt;
  const r=Math.max(1,Math.hypot(b.bx,b.by)),nx=b.bx/r,ny=b.by/r,tx=-ny,ty=nx,vr=b.bvx*nx+b.bvy*ny,vt=b.bvx*tx+b.bvy*ty;
- // Bowl slope / centripetal acceleration plus rolling friction. Increasing slope
- // pulls every ball inward; tangential inertia produces a genuine spiral.
- const a=Math.atan2(b.by,b.bx);
- const inward=7.5+race.bowlTime*.36+(1-r/BR)*3+10*Math.sin(a*2+.4)+6*Math.cos(a*3-.65)+ (race.bowlTime>48?26:0);
- const spin=Math.min(345,175+.38*r),centrifugal=clamp((spin-vt)*.32,-27,27),ar=(-inward-centrifugal-vr)*2.2-vt*vt/r,at=(spin-vt)*.88;
+ const a=Math.atan2(b.by,b.bx),h1=slope(r),h2=-h1/122;
+ // Gravity projected onto a real, curved 3D surface with rolling resistance.
+ // Angular momentum and wall impacts produce changes of speed and direction.
+ const rough=.5+.5*Math.sin(a*4+r*.035),drag=.11+.115*rough+clamp((b.bowlAge-25)*.015,0,.23);
+ const ar=-(h1*h1*vt*vt/r+BOWL_G*h1+h1*h2*vr*vr)/(1+h1*h1)-drag*vr;
+ const at=-drag*vt;
  b.bvx+=(ar*nx+at*tx)*dt;b.bvy+=(ar*ny+at*ty)*dt;
+ const v=Math.hypot(b.bvx,b.bvy);if(v>920){b.bvx*=920/v;b.bvy*=920/v}
  b.bx+=b.bvx*dt;b.by+=b.bvy*dt;
- const nr=Math.hypot(b.bx,b.by);if(nr>BR-R){const px=b.bx/nr,py=b.by/nr,v=b.bvx*px+b.bvy*py;b.bx=px*(BR-R);b.by=py*(BR-R);if(v>0){b.bvx-=1.7*v*px;b.bvy-=1.7*v*py;}}
- if(nr<=HOLE-R*.28){const ratio=clamp((r-(HOLE-R*.28))/(r-nr||1),0,1);crossed.push({b,time:race.time-dt+ratio*dt});}
+ const nr=Math.hypot(b.bx,b.by);if(nr>BR-R){const px=b.bx/nr,py=b.by/nr,v=b.bvx*px+b.bvy*py;b.bx=px*(BR-R);b.by=py*(BR-R);if(v>0){b.bvx-=1.72*v*px;b.bvy-=1.72*v*py;if(v>125)event(race,b,'rim',b.bx,b.by)}}
+ syncZ(b);
+ if(nr<=HOLE-R*.30){const ratio=clamp((r-(HOLE-R*.30))/(r-nr||1),0,1);crossed.push({b,time:race.time-dt+ratio*dt});}
  }
+ // Spheres collide in world-space XYZ. Project their restitution impulse
+ // onto the local surface tangent, keeping both balls constrained to the funnel.
  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
- const a=active[i],b=active[j];if(Math.hypot(a.bx,a.by)<HOLE-R*.28||Math.hypot(b.bx,b.by)<HOLE-R*.28)continue;const dx=b.bx-a.bx,dy=b.by-a.by,d=Math.hypot(dx,dy),rr=R*2;
- if(d>=rr)continue;const nx=d>1e-5?dx/d:1,ny=d>1e-5?dy/d:0,pen=(rr-d+.05)/2;
+ const a=active[i],b=active[j];if(Math.hypot(a.bx,a.by)<HOLE-R*.30||Math.hypot(b.bx,b.by)<HOLE-R*.30)continue;
+ const dx=b.bx-a.bx,dy=b.by-a.by,dz=b.bz-a.bz,d=Math.hypot(dx,dy,dz),rr=R*2;if(d>=rr)continue;
+ const nx=d>1e-5?dx/d:1,ny=d>1e-5?dy/d:0,nz=d>1e-5?dz/d:0,pen=(rr-d+.10)/2;
  a.bx-=nx*pen;a.by-=ny*pen;b.bx+=nx*pen;b.by+=ny*pen;
- const f=(b.bvx-a.bvx)*nx+(b.bvy-a.bvy)*ny;if(f<0){const impulse=-(1+.86)*f/2;a.bvx-=impulse*nx;a.bvy-=impulse*ny;b.bvx+=impulse*nx;b.bvy+=impulse*ny;if(f<-100)event(race,b,'clash',(a.bx+b.bx)/2,(a.by+b.by)/2)}
+ const relative=(b.bvx-a.bvx)*nx+(b.bvy-a.bvy)*ny+(b.bvz-a.bvz)*nz;
+ if(relative<0){
+  const impulse=-(1+.97)*relative/2;
+  const apply=(p,j)=>{const r=Math.max(1,Math.hypot(p.bx,p.by)),sx=p.bx/r,sy=p.by/r,h=slope(r),jz=j*nz,jr=j*(nx*sx+ny*sy);const adjusted=(jr+h*jz)/(1+h*h);p.bvx+=j*nx+(adjusted-jr)*sx;p.bvy+=j*ny+(adjusted-jr)*sy;};
+  apply(a,-impulse);apply(b,impulse);if(relative<-58)event(race,b,'clash',(a.bx+b.bx)/2,(a.by+b.by)/2)
+ }
+ syncZ(a);syncZ(b);
  }
  crossed.sort((a,b)=>a.time-b.time||a.b.id-b.b.id);
- for(const {b,time} of crossed){b.done=true;b.finish=time;b.rank=race.balls.length-race.falls.length;race.falls.push(b)}
- race.order=[...race.falls].reverse();
- return crossed.map(c=>c.b);
+ for(const {b,time} of crossed){b.done=true;b.finish=time;b.rank=race.balls.length-race.falls.length;b.dropRadius=Math.hypot(b.bx,b.by);race.falls.push(b)}
+ race.order=[...race.falls].reverse();return crossed.map(c=>c.b);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={makeRace,stepRace,startBowl,stepBowl,COURSE,FINISH,W,DT,BR,HOLE};
+function stepGame(race,dt=DT){const arrivals=stepRace(race,dt),drops=stepBowl(race,dt);return {arrivals,drops}}
+if(typeof module!=='undefined'&&module.exports)module.exports={makeRace,stepRace,stepBowl,stepGame,COURSE,FINISH,W,DT,BR,HOLE,surfaceHeight,slope};
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
 let names=Array.from({length:6},(_,i)=>`チーム ${i+1}`);
@@ -166,7 +186,7 @@ let race=makeRace(names),state='setup',paused=false,countdownStart=0,goUntil=0,a
 const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor(t*10)%10;return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`};
 const finalView=()=>['transition','final','finishing','finished'].includes(state);
 const activeState=()=>['racing','transition','final'].includes(state);
-const getRanking=()=>finalView()?[...race.balls.filter(b=>!b.done).sort((a,b)=>Math.hypot(b.bx,b.by)-Math.hypot(a.bx,a.by)||a.id-b.id),...race.order]:[...race.arrivals,...race.balls.filter(b=>!b.arrived).sort((a,b)=>b.y-a.y||a.id-b.id)];
+const getRanking=()=>finalView()?[...race.balls.filter(b=>b.arrived&&!b.done).sort((a,b)=>Math.hypot(b.bx,b.by)-Math.hypot(a.bx,a.by)||a.id-b.id),...race.balls.filter(b=>!b.arrived).sort((a,b)=>b.y-a.y||a.id-b.id),...race.order]:[...race.arrivals,...race.balls.filter(b=>!b.arrived).sort((a,b)=>b.y-a.y||a.id-b.id)];
 function marble(b){const el=document.createElement('span');el.className='marble';el.style.setProperty('--c',b.color);el.textContent=b.id+1;return el}
 function renderTeams(){const box=$('teamFields');box.replaceChildren();names.forEach((n,i)=>{const label=document.createElement('label');label.className='team';label.append(marble({id:i,color:COLORS[i]}));const input=document.createElement('input');input.value=n;input.maxLength=36;input.placeholder=`チーム ${i+1}`;input.setAttribute('aria-label',`チーム ${i+1} の名前`);input.addEventListener('input',()=>{names[i]=input.value;race.balls[i].name=input.value||`チーム ${i+1}`;save();updateUI()});label.append(input);box.append(label)});$('count').value=names.length;$('minus').disabled=names.length<=2;$('plus').disabled=names.length>=24;}
 function save(){try{localStorage.setItem('marble-race-2026',JSON.stringify(names))}catch{}}
@@ -175,26 +195,28 @@ function changeCount(n){if(n<2||n>24||state!=='setup')return;while(names.length<
 function openSetup(){state='setup';paused=false;particles=[];transitionOrigin=null;$('setup').hidden=false;$('resultOverlay').hidden=true;$('countdown').hidden=true;$('finishToast').hidden=true;renderTeams();preview()}
 function armSound(){if(muted)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
 function sound(kind){if(muted||!ac||ac.state!=='running')return;const now=ac.currentTime;const important=['arrival','drop','winner','duel','go'].includes(kind);if(!important&&now-lastSfx<.085)return;lastSfx=now;
- const p={hit:[155,45,.13,.055,'triangle'],hammer:[98,31,.25,.11,'sawtooth'],bumper:[430,130,.13,.055,'sine'],gift:[260,40,.28,.10,'triangle'],boost:[120,720,.23,.055,'sine'],arrival:[280,740,.13,.055,'sine'],drop:[400,55,.26,.07,'triangle'],winner:[95,980,.55,.09,'sine'],duel:[80,260,.38,.085,'triangle'],go:[240,840,.23,.06,'sine'],clash:[190,66,.12,.04,'triangle']}[kind];if(!p)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=p[4];o.frequency.setValueAtTime(p[0],now);o.frequency.exponentialRampToValueAtTime(p[1],now+p[2]);g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(p[3],now+.018);g.gain.exponentialRampToValueAtTime(.001,now+p[2]);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+p[2]+.015)}catch{}
+ const p={hit:[155,45,.13,.055,'triangle'],hammer:[98,31,.25,.11,'sawtooth'],bumper:[430,130,.13,.055,'sine'],gift:[260,40,.28,.10,'triangle'],boost:[120,720,.23,.055,'sine'],arrival:[280,740,.13,.055,'sine'],drop:[400,55,.26,.07,'triangle'],winner:[95,980,.55,.09,'sine'],duel:[80,260,.38,.085,'triangle'],go:[240,840,.23,.06,'sine'],clash:[190,66,.12,.065,'triangle'],rim:[120,45,.14,.055,'triangle']}[kind];if(!p)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=p[4];o.frequency.setValueAtTime(p[0],now);o.frequency.exponentialRampToValueAtTime(p[1],now+p[2]);g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(p[3],now+.018);g.gain.exponentialRampToValueAtTime(.001,now+p[2]);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+p[2]+.015)}catch{}
 }
 function start(){armSound();names=names.map((n,i)=>n.trim()||`チーム ${i+1}`);save();race=makeRace(names);state='countdown';paused=false;countdownStart=performance.now();goUntil=0;finishUntil=0;camera=0;cameraMode=0;particles=[];acc=0;transitionTime=0;transitionOrigin=null;transitionOverview=false;finalZoom=1;finishDelay=0;duelAnnounced=false;shake=0;uiNext=0;$('setup').hidden=true;$('resultOverlay').hidden=true;$('finishToast').hidden=true;$('countdown').hidden=false;$('countText').textContent='3';updateUI()}
 function askReset(){if(activeState()||state==='countdown'){if(!confirm('現在のレースを中止して、最初からやり直しますか？'))return}start()}
-function displayRanks(){const ordered=getRanking(),isFinal=finalView();const list=$('leaderboard'),frag=document.createDocumentFragment();ordered.forEach((b,i)=>{const li=document.createElement('li');li.className='rank'+(i===0?' first':'')+(isFinal&&b.done?' done':'');const n=document.createElement('span');n.className='num';n.textContent=isFinal&&!b.done?'—':String(isFinal?b.rank:i+1).padStart(2,'0');const label=document.createElement('span');label.className='name';label.title=b.name;label.textContent=b.name;const p=document.createElement('span');p.className='progress';p.textContent=isFinal?b.done?(b.rank===1?'WIN':'OUT'):'生存':b.arrived?'到着':Math.floor(clamp((b.y-140)/(FINISH-140),0,1)*100)+'%';li.append(n,marble(b),label,p);frag.append(li)});const old=list.scrollTop;list.replaceChildren(frag);list.scrollTop=old}
-function updateUI(){const ranking=getRanking(),lead=ranking[0],isFinal=finalView(),survivors=race.balls.length-race.falls.length,trackProgress=clamp((lead.y-140)/(FINISH-140),0,1);const progress=Math.floor(isFinal?60+40*race.falls.length/race.balls.length:60*trackProgress);
+function displayRanks(){const ordered=getRanking(),isFinal=finalView();const list=$('leaderboard'),frag=document.createDocumentFragment();ordered.forEach((b,i)=>{const li=document.createElement('li');li.className='rank'+(i===0?' first':'')+(isFinal&&b.done?' done':'');const n=document.createElement('span');n.className='num';n.textContent=isFinal&&!b.done?'—':String(isFinal?b.rank:i+1).padStart(2,'0');const label=document.createElement('span');label.className='name';label.title=b.name;label.textContent=b.name;const p=document.createElement('span');p.className='progress';p.textContent=isFinal?b.done?(b.rank===1?'WIN':'OUT'):b.arrived?'旋回':'走行':b.arrived?'到着':Math.floor(clamp((b.y-140)/(FINISH-140),0,1)*100)+'%';li.append(n,marble(b),label,p);frag.append(li)});const old=list.scrollTop;list.replaceChildren(frag);list.scrollTop=old}
+function updateUI(){const ranking=getRanking(),lead=ranking[0],isFinal=finalView(),survivors=race.balls.length-race.falls.length,remaining=race.balls.length-race.arrivals.length;
+ const meanProgress=race.balls.reduce((a,b)=>a+(b.arrived?1:clamp((b.y-140)/(FINISH-140),0,1)),0)/race.balls.length;
+ const progress=Math.floor(60*meanProgress+40*race.falls.length/race.balls.length);
  $('clock').textContent=fmt(race.time);$('finishCount').textContent=isFinal?`${survivors} / ${race.balls.length} 生存`:`${race.arrivals.length} / ${race.balls.length} 到着`;$('trackFill').style.width=progress+'%';$('progressText').textContent=progress+'%';
- $('status').textContent=state==='setup'?'READY':state==='countdown'?'STARTING':state==='finished'||state==='finishing'?'COMPLETE':paused?'PAUSED':state==='transition'?'FINAL STAGE':state==='final'?(survivors===2?'FINAL DUEL':survivors===1?'LAST MARBLE':'SURVIVAL'):'LIVE RACE';
- $('sideStatus').textContent=state==='setup'?'開始待ち':state==='countdown'?'まもなく開始':state==='finished'||state==='finishing'?'発表順 確定':paused?'一時停止':state==='transition'?'決勝ステージへ':state==='final'?'最後に落ちた玉が1位':'前半レース中';
- $('rankHeading').textContent=isFinal?'生存チーム / 確定順位':'前半レース順位';
- $('pauseBtn').disabled=!activeState();$('pauseBtn').textContent=paused?'▶ 再開':'Ⅱ 一時停止';$('resetBtn').disabled=state==='setup';$('cameraBtn').disabled=state!=='racing';$('cameraBtn').textContent=isFinal?'カメラ: 決勝':['カメラ: 先頭','カメラ: 全体','カメラ: 最後尾'][cameraMode];$('cameraTag').textContent=isFinal?'FINAL / TOP VIEW':['AUTO / LEADER','COURSE OVERVIEW','AUTO / LAST'][cameraMode];
- const target=ranking.find(b=>!b.arrived)||lead,zone=isFinal?{tag:'FINAL / LAST SPIRAL',name:survivors===0?'決着！':survivors===2?'一騎打ち！':survivors===1?'最後のビー玉！':'最後まで生き残れ！'}:ZONES.filter(z=>target.y>=z.y).at(-1)||ZONES[0];$('zoneNum').textContent=zone.tag;$('zoneName').textContent=zone.name;displayRanks()
+ $('status').textContent=state==='setup'?'READY':state==='countdown'?'STARTING':state==='finished'||state==='finishing'?'COMPLETE':paused?'PAUSED':state==='transition'?'SPIRAL OPEN':state==='final'?(survivors===2&&remaining===0?'FINAL DUEL':survivors===1&&remaining===0?'LAST MARBLE':'SPIRAL LIVE'):'LIVE RACE';
+ $('sideStatus').textContent=state==='setup'?'開始待ち':state==='countdown'?'まもなく開始':state==='finished'||state==='finishing'?'発表順 確定':paused?'一時停止':isFinal?(remaining?`前半コースに ${remaining} チーム`:'最後に落ちた玉が1位'):'前半レース中';
+ $('rankHeading').textContent=isFinal?'走行・旋回 / 確定順位':'前半レース順位';
+ $('pauseBtn').disabled=!activeState();$('pauseBtn').textContent=paused?'▶ 再開':'Ⅱ 一時停止';$('resetBtn').disabled=state==='setup';$('cameraBtn').disabled=state!=='racing';$('cameraBtn').textContent=isFinal?'カメラ: 3D決勝':['カメラ: 先頭','カメラ: 全体','カメラ: 最後尾'][cameraMode];$('cameraTag').textContent=isFinal?'3D / SPIRAL CAM':['AUTO / LEADER','COURSE OVERVIEW','AUTO / LAST'][cameraMode];
+ const target=ranking.find(b=>!b.arrived)||lead,zone=isFinal?{tag:'FINAL / LAST SPIRAL',name:survivors===0?'決着！':remaining?'到着した玉から即参加！':survivors===2?'一騎打ち！':survivors===1?'最後のビー玉！':'最後まで生き残れ！'}:ZONES.filter(z=>target.y>=z.y).at(-1)||ZONES[0];$('zoneNum').textContent=zone.tag;$('zoneName').textContent=zone.name;displayRanks()
 }
 function showCount(txt){const el=$('countText');if(el.textContent===txt)return;el.textContent=txt;el.style.animation='none';void el.offsetWidth;el.style.animation='';}
 function banner(label,name,duration=1900){$('finishLabel').textContent=label;$('finishName').textContent=name;$('finishToast').hidden=false;finishUntil=performance.now()+duration}
 function puff(x,y,color,count,kind,space='track'){
  for(let i=0;i<count;i++){const a=Math.random()*TAU,s=(kind==='gift'?150:85)+Math.random()*240;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.65,max:.9,c:kind==='gift'?COLORS[Math.floor(Math.random()*COLORS.length)]:color,size:2+Math.random()*7,space,kind})}
 }
-function handleEvents(space){for(const e of race.events){if(e.kind!=='assist'){puff(e.x,e.y,e.color,e.kind==='gift'?30:e.kind==='hammer'?18:11,e.kind,space);if(e.kind==='hammer'||e.kind==='gift'){shake=Math.max(shake,5)}sound(e.kind)}}race.events.length=0}
-function arriveOne(b){if(b.arrivalRank===1)banner('前半 1位通過',b.name,1700);sound('arrival');puff(b.x,FINISH,b.color,16,'hit')}
+function handleEvents(){for(const e of race.events){if(e.kind!=='assist'){const space=['clash','rim'].includes(e.kind)?'bowl':'track';puff(e.x,e.y,e.color,e.kind==='gift'?30:e.kind==='hammer'?18:e.kind==='clash'?18:11,e.kind,space);if(['hammer','gift','clash'].includes(e.kind)){shake=Math.max(shake,e.kind==='clash'?3:5)}sound(e.kind)}}race.events.length=0}
+function arriveOne(b){if(b.arrivalRank===1)banner('SPIRAL OPEN / 先頭が突入',b.name,2000);sound('arrival');puff(b.x,FINISH,b.color,16,'hit')}
 function fallOne(b){const rank=b.rank;puff(b.bx,b.by,b.color,rank===1?60:22,rank===1?'gift':'clash','bowl');sound(rank===1?'winner':'drop');banner(rank===1?'✦ WINNER ✦':`${rank}位 確定 / 脱落`,b.name,rank===1?3200:1250);shake=Math.max(shake,rank===1?8:3)}
 function showResults(){state='finished';paused=false;$('finishToast').hidden=true;$('winnerName').textContent=race.order[0].name;$('winnerTime').textContent=`最後まで生存 / ${fmt(race.order[0].finish)}`;const list=$('resultList');list.replaceChildren();race.order.forEach((b,i)=>{const li=document.createElement('li'),rank=document.createElement('b'),name=document.createElement('span'),time=document.createElement('time');rank.textContent=`${i+1}番`;name.textContent=b.name;time.textContent=`前半${b.arrivalRank}位 / ${fmt(b.finish)}`;li.append(rank,marble(b),name,time);list.append(li)});$('resultOverlay').hidden=false;updateUI()}
 function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2400)}
@@ -240,51 +262,113 @@ function drawCourse(t){
 function paintMarble(x,y,r,b,labels=true){ellipse(x+2,y+4,r+2,'#00101088');const grad=ctx.createRadialGradient(x-r*.34,y-r*.42,r*.06,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.27,b.color);grad.addColorStop(.72,b.color);grad.addColorStop(1,'#274041');ellipse(x,y,r,grad);ctx.strokeStyle=b.phase>0?'#ffefba':'#ffffff99';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.font=`900 ${Math.max(10,r*.95)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#081b1a';ctx.fillText(b.id+1,x,y+1);if(labels){ctx.font='800 13px system-ui';ctx.textBaseline='middle';const txt=b.name.length>14?b.name.slice(0,13)+'…':b.name;const ww=ctx.measureText(txt).width+10;ctx.fillStyle='#071818db';ctx.beginPath();ctx.roundRect(x-ww/2,y-r-21,ww,18,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(txt,x,y-r-12)}}
 function drawTrackBall(b,overview){if(b.arrived)return;const {x,y}=b;if(y<camera-45||y>camera+viewY+45)return;let r=b.r;if(overview)r=Math.max(r,3.5/scale);else{for(let i=0;i<b.trail.length;i++){const p=b.trail[i];ellipse(p.x,p.y,r*(i+1)/b.trail.length*.72,b.color+Math.floor(18+i*4).toString(16).padStart(2,'0'))}if(b.boost>0){line(x-b.vx*.12,y-b.vy*.12,x,y,b.color+'a0',r*.9);line(x-b.vx*.05,y-b.vy*.05,x,y,'#ffffffb0',r*.35)}}paintMarble(x,y,r,b,!overview&&scale>.46)}
 function drawParticles(space){for(const p of particles){if(p.space!==space)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.life*4);ctx.fillStyle=p.c;ctx.globalAlpha=clamp(p.life*1.7,0,1);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);ctx.restore()}}
-function bowlGeometry(){return {cx:frameW/2,cy:frameH*.52,s:Math.max(.1,Math.min((frameW-84)/(BR*2),(frameH-105)/(BR*2),1.32))*finalZoom,tilt:.98}}
-function drawBowl(g,waiting=false){
- const {cx,cy,s,tilt}=g;ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);
- // Side-wall rim and radial slope, rendered with a continuously changing view angle.
- const ry=BR*tilt;oval(0,14,BR+7,ry+5,'#061917','#916043',4);ctx.shadowColor='#f9d27655';ctx.shadowBlur=24;oval(0,0,BR+3,ry+4,'#203732','#ffda86',5);ctx.shadowBlur=0;
- ctx.save();ctx.scale(1,tilt);const grad=ctx.createRadialGradient(0,0,HOLE,0,0,BR);grad.addColorStop(0,'#103735');grad.addColorStop(.3,'#1f554c');grad.addColorStop(.65,'#164742');grad.addColorStop(1,'#0c2528');ellipse(0,0,BR,grad);
- for(let i=0;i<24;i++){const a=i*TAU/24;ctx.strokeStyle=i%2?'#78d6ac30':'#ffce743a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,BR-11,a+.035,a+TAU/24-.035);ctx.stroke()}
- for(let r=85;r<BR;r+=45){ctx.strokeStyle='#a7d3b735';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke()}
- for(let i=0;i<12;i++){const a=i*TAU/12;line(Math.cos(a)*58,Math.sin(a)*58,Math.cos(a+.22)*(BR-14),Math.sin(a+.22)*(BR-14),'#a8d8c71c',2)}
- // Moving vortex bands make the direction of spin legible.
- for(let k=0;k<4;k++){ctx.strokeStyle=k%2?'#a6fbd331':'#ffda7235';ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<=125;j++){const u=j/125,rad=BR-26-u*(BR-HOLE-23),a=k*TAU/4+race.bowlTime*.48+u*TAU*1.25;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.stroke()}
- ctx.shadowColor='#ff9863';ctx.shadowBlur=18+5*Math.sin(race.bowlTime*4);ellipse(0,0,HOLE+7,'#ad7b45');ctx.shadowBlur=0;ellipse(0,0,HOLE,'#030a0c');const inner=ctx.createRadialGradient(0,0,0,0,0,HOLE);inner.addColorStop(0,'#000');inner.addColorStop(.75,'#050b0b');inner.addColorStop(1,'#314b38');ellipse(0,0,HOLE-2,inner);ctx.strokeStyle='#ffe5a2';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,HOLE+6,0,TAU);ctx.stroke();
- ctx.restore();
- const bList=race.balls.filter(b=>b.arrived&&!b.done).sort((a,b)=>a.by-b.by);for(const b of bList){let x=b.bx,y=b.by*tilt,r=b.r;if(waiting){const f=smooth(clamp((race.time-b.entryAt)/.72,0,1));x=lerp(b.entryX-W/2,x,f);y=lerp(FINISH-CUPY,y,f)}else for(let i=0;i<b.spiralTrail.length;i++){const p=b.spiralTrail[i];ellipse(p.x,p.y*tilt,r*(i+1)/b.spiralTrail.length*.7,b.color+Math.floor(13+i*4).toString(16).padStart(2,'0'))}
- if(state==='final'&&bList.length<=2){ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(x,y,r+8,0,TAU);ctx.stroke();ctx.setLineDash([])}
- paintMarble(x,y,r,b,!waiting&&s>=.6&&bList.length<=9)}
- if(!waiting){ctx.save();ctx.scale(1,tilt);drawParticles('bowl');ctx.restore()}
- ctx.restore();
+function bowlGeometry(){return {cx:frameW/2,cy:frameH*.59,s:Math.max(.10,Math.min((frameW-86)/(BR*2.10),(frameH-130)/500,1.35))*finalZoom,el:.76,yaw:-.16,focal:880}}
+function project(g,x,y,z){
+ const c=Math.cos(g.yaw),s=Math.sin(g.yaw),rx=x*c-y*s,ry=x*s+y*c,ce=Math.cos(g.el),se=Math.sin(g.el),depth=ry*ce-z*se;
+ const f=g.focal/(g.focal+depth),k=f*g.s;
+ return {x:g.cx+rx*k,y:g.cy-(ry*se+z*ce)*k,depth,k}
+}
+function worldPoint(g,r,a,z=surfaceHeight(r)){return project(g,r*Math.cos(a),r*Math.sin(a),z)}
+function poly(points,fill,stroke=null,width=.7){
+ if(!points.length)return;ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+ for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function ring(g,r,z,color,width){
+ ctx.beginPath();for(let i=0;i<=64;i++){const p=worldPoint(g,r,i*TAU/64,z);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+}
+const RADIAL_STEPS=10,ANGULAR_STEPS=52;
+const SURFACE_MESH=(()=>{
+ const mesh=[],rings=Array.from({length:RADIAL_STEPS+1},(_,i)=>HOLE+(BR-HOLE)*Math.pow(i/RADIAL_STEPS,1.25));
+ for(let i=0;i<RADIAL_STEPS;i++)for(let j=0;j<ANGULAR_STEPS;j++){
+ const a=j*TAU/ANGULAR_STEPS,b=(j+1)*TAU/ANGULAR_STEPS,r=rings[i],R2=rings[i+1];
+ const corners=[[r,a],[R2,a],[R2,b],[r,b]].map(([rad,ang])=>[Math.cos(ang)*rad,Math.sin(ang)*rad,surfaceHeight(rad)]);
+ const light=.52+.27*Math.cos((a+b)/2-.95)+.08*Math.sin((a+b)*2);
+ const l=Math.round(24+39*light+9*i/RADIAL_STEPS),sat=i%2?34:39,hex=`hsl(163, ${sat}%, ${l}%)`;
+ mesh.push({corners,hex});
+ }
+ return mesh
+})();
+function drawBowl(g,entryBlend=false){
+ if(g.s<.018)return;
+ // The projection is genuine 3D: height mesh, perspective depth, spheres on
+ // the curved surface, and a separate opening with a descending interior wall.
+ const center=project(g,0,0,0),base=project(g,0,0,-88);
+ oval(base.x,base.y,BR*g.s*.77,Math.max(4,BR*g.s*.20),'#0005');
+ const wallFaces=[];
+ for(let i=0;i<64;i++){
+  const a=i*TAU/64,b=(i+1)*TAU/64;
+  const points=[worldPoint(g,BR+7,a,surfaceHeight(BR)+3),worldPoint(g,BR+7,b,surfaceHeight(BR)+3),worldPoint(g,BR+7,b,surfaceHeight(BR)-31),worldPoint(g,BR+7,a,surfaceHeight(BR)-31)];
+  wallFaces.push({points,depth:points.reduce((n,p)=>n+p.depth,0)/4,color:i%4<2?'#8d3e40':'#b98c58'})
+ }
+ wallFaces.sort((a,b)=>b.depth-a.depth);for(const f of wallFaces)poly(f.points,f.color,'#573a37',.75);
+ const hole=Array.from({length:64},(_,i)=>worldPoint(g,HOLE,i*TAU/64,-2));poly(hole,'#030808');
+ const inner=Array.from({length:64},(_,i)=>worldPoint(g,HOLE*.75,i*TAU/64,-40));poly(inner,'#000');
+ // Opening edge, surface polygons painter-sorted by camera depth.
+ const faces=SURFACE_MESH.map(m=>{const pts=m.corners.map(v=>project(g,...v));return {pts,depth:pts.reduce((n,p)=>n+p.depth,0)/4,color:m.hex}});
+ faces.sort((a,b)=>b.depth-a.depth);for(const f of faces)poly(f.pts,f.color,f.color,.9);
+ for(let r=75;r<BR;r+=47)ring(g,r,surfaceHeight(r)+.9,'#d0e6c457',Math.max(.5,g.s*.85));
+ // Subtle directional markings conform to the curved surface.
+ for(let k=0;k<5;k++){ctx.beginPath();for(let j=0;j<=96;j++){const u=j/96,r=BR-16-u*(BR-HOLE-26),a=k*TAU/5+u*TAU*.73;const p=worldPoint(g,r,a,surfaceHeight(r)+1.3);if(j)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}ctx.strokeStyle=k%2?'#b3efc650':'#f3ce7648';ctx.lineWidth=Math.max(.65,g.s*1.5);ctx.stroke()}
+ // Polished metallic rim and golden hole boundary.
+ ring(g,BR+2,surfaceHeight(BR)+4,'#4e2d2e',Math.max(1,7*g.s));ring(g,BR+1,surfaceHeight(BR)+6,'#f6c975',Math.max(1,3.2*g.s));ring(g,HOLE+2,1.0,'#e6b265',Math.max(1,g.s*3.4));
+ for(let i=0;i<24;i++){const a=i*TAU/24,p=worldPoint(g,BR-12,a,surfaceHeight(BR-12)+2);ellipse(p.x,p.y,Math.max(.9,2.3*p.k),i%2?'#ffd784':'#92e3bb')}
+ // Actual spin trails use the previous XYZ points; balls sort far to near.
+ const bList=race.balls.filter(b=>b.arrived&&(!b.done||race.time-b.finish<.55)).map(b=>{
+  const age=race.time-b.entryAt,drop=b.done?clamp((race.time-b.finish)/.55,0,1):0;
+  const x=b.done?lerp(b.bx,0,drop):b.bx,y=b.done?lerp(b.by,0,drop):b.by,z=b.done?lerp(R,-80,drop):b.bz+(age<.28?45*(1-age/.28):0);
+  return {b,p:project(g,x,y,z),shadow:project(g,x,y,surfaceHeight(Math.hypot(x,y))+.5),drop,age}
+ }).sort((a,b)=>b.p.depth-a.p.depth);
+ for(const item of bList){
+  const {b,p,shadow,drop,age}=item;
+  if(!b.done){for(let i=0;i<b.spiralTrail.length;i++){
+   const v=b.spiralTrail[i],q=project(g,v.x,v.y,v.z);
+   ellipse(q.x,q.y,Math.max(.5,R*q.k*.40*(i+1)/b.spiralTrail.length),b.color+Math.floor(16+i*3).toString(16).padStart(2,'0'));
+  }
+  oval(shadow.x,shadow.y,Math.max(.8,R*shadow.k*.92),Math.max(.5,R*shadow.k*.35),'#0005')}
+  let px=p.x,py=p.y;
+  // Blend the first visible motion from the 2D entrance rather than teleporting.
+  if(entryBlend&&age<.34){const f=smooth(age/.34);px=lerp(g.cx+(b.entryX-W/2)*g.s,px,f);py=lerp(g.cy+(FINISH-CUPY)*g.s,py,f)}
+  const r=Math.max(1.5,R*p.k*(1-drop*.55));ctx.save();ctx.globalAlpha=1-drop;
+  if(state==='final'&&race.balls.length-race.falls.length<=2&&!b.done){ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(px,py,r+6,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  paintMarble(px,py,r,b,!entryBlend&&g.s>=.60&&bList.length<=8&&!b.done);ctx.restore()
+ }
+ for(const p of particles){if(p.space!=='bowl')continue;const q=project(g,p.x,p.y,surfaceHeight(Math.hypot(p.x,p.y))+24);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(p.life*5);ctx.fillStyle=p.c;ctx.globalAlpha=clamp(p.life*1.6,0,1);ctx.fillRect(-p.size*q.k/2,-p.size*q.k/2,p.size*q.k,p.size*q.k*.7);ctx.restore()}
+}
+function drawTrackMini(){
+ const active=race.balls.filter(b=>!b.arrived);if(!active.length||frameW<430)return;
+ const x=20,y=100,w=76,h=Math.min(225,frameH*.34);if(h<70)return;ctx.save();ctx.fillStyle='#081b1bec';ctx.strokeStyle='#4d7466';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h+42,9);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e7d4a2';ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.fillText('TRACK',x+w/2,y+16);ctx.font='900 12px system-ui';ctx.fillText('残り '+active.length,x+w/2,y+31);
+ const top=y+40,bottom=y+h+29;ctx.fillStyle='#27443e';ctx.fillRect(x+14,top,w-28,bottom-top);for(let i=1;i<5;i++){line(x+14,lerp(top,bottom,i/5),x+w-14,lerp(top,bottom,i/5),'#64786c',.6)}
+ for(const b of active){const px=x+18+(w-36)*clamp(b.x/W,0,1),py=lerp(top,bottom,clamp(b.y/FINISH,0,1));ellipse(px,py,3.6,b.color);ctx.strokeStyle='#fff9';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(px,py,3.6,0,TAU);ctx.stroke()}
+ ctx.restore()
 }
 function background(){ctx.clearRect(0,0,frameW,frameH);const bg=ctx.createLinearGradient(0,0,frameW,frameH);bg.addColorStop(0,'#0b292b');bg.addColorStop(1,'#061415');ctx.fillStyle=bg;ctx.fillRect(0,0,frameW,frameH)}
 function drawTrack(includeBowl=true,updateCamera=true,alpha=1){
  const overview=(cameraMode===1&&state==='racing')||(state==='transition'&&transitionOverview);scale=overview?Math.min(frameW/(W+110),frameH/(FINISH+620)):Math.min(frameW/(W+100),1.12);viewY=frameH/scale;ox=(frameW-W*scale)/2;
- const active=race.balls.filter(b=>!b.arrived),target=active.length?(cameraMode===2?Math.min(...active.map(b=>b.y)):Math.max(...active.map(b=>b.y))):CUPY;
+ const active=race.balls.filter(b=>!b.arrived),target=state==='transition'?CUPY:active.length?(cameraMode===2?Math.min(...active.map(b=>b.y)):Math.max(...active.map(b=>b.y))):CUPY;
  // Once all entrants reach the arena, track camera settles on the physical bowl.
- const dest=overview?0:clamp(target-viewY*(active.length?.34:.50),0,Math.max(0,FINISH+620-viewY));if(updateCamera)camera=overview?0:camera+(dest-camera)*.11;
+ const dest=overview?0:clamp(target-viewY*(state==='transition'?.55:active.length?.34:.50),0,Math.max(0,FINISH+620-viewY));if(updateCamera)camera=overview?0:camera+(dest-camera)*.11;
  ctx.save();ctx.globalAlpha=alpha;ctx.translate(ox,-camera*scale);ctx.scale(scale,scale);ctx.shadowColor='#0008';ctx.shadowBlur=25;ctx.fillStyle='#122c2b';ctx.fillRect(0,camera-10,W,viewY+20);ctx.shadowBlur=0;drawCourse(race.time);
  for(const b of race.balls)drawTrackBall(b,overview);drawParticles('track');ctx.restore();
- const geo={cx:ox+W/2*scale,cy:(CUPY-camera)*scale,s:scale,tilt:.32};if(includeBowl&&geo.cy<frameH+BR*scale*.4&&geo.cy>-BR*scale*.4)drawBowl(geo,true);
+ const geo={cx:ox+W/2*scale,cy:(CUPY-camera)*scale,s:scale,el:.28,yaw:0,focal:2000};if(includeBowl&&geo.cy<frameH+BR*scale*.75&&geo.cy>-BR*scale*.6)drawBowl(geo,true);
  return geo;
 }
 function draw(){if(frameW<2||frameH<2)return;background();ctx.save();if(shake>.2&&!paused){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
  if(state==='transition'){
   // First pan down to the bowl, then rotate and zoom the same projected geometry
   // rather than swapping to a different screen.
-  if(transitionTime<.85){transitionOrigin=drawTrack(true,true,1)}
+  if(transitionTime<.45){transitionOrigin=drawTrack(true,true,1)}
   else {
    if(!transitionOrigin)transitionOrigin=drawTrack(false,true,1);
-   const f=smooth(clamp((transitionTime-.85)/2.4,0,1)),g=bowlGeometry();
+   const f=smooth(clamp((transitionTime-.45)/2.05,0,1)),g=bowlGeometry();
    if(f<1)drawTrack(false,false,1-f);
-   const a=transitionOrigin;drawBowl({cx:lerp(a.cx,g.cx,f),cy:lerp(a.cy,g.cy,f),s:lerp(a.s,g.s,f),tilt:lerp(a.tilt,g.tilt,f)},true);
+   const a=transitionOrigin;drawBowl({cx:lerp(a.cx,g.cx,f),cy:lerp(a.cy,g.cy,f),s:lerp(a.s,g.s,f),el:lerp(a.el,g.el,f),yaw:lerp(a.yaw,g.yaw,f),focal:lerp(a.focal,g.focal,f)},true);
   }
  }else if(finalView()){
    const left=race.balls.length-race.falls.length;
    if(!paused)finalZoom+=( (left<=2?1.11:1)-finalZoom)*.06;
-   const g=bowlGeometry();drawBowl(g,false);
+   const g=bowlGeometry();drawBowl(g,false);drawTrackMini();
    if(state==='finishing'&&race.order.length){
      // The final ball has actually fallen: celebrate its identity above the hole.
      const b=race.order[0],t=smooth(Math.min(1,finishDelay/.7));ctx.save();ctx.globalAlpha=t;ctx.shadowColor='#ffcf70';ctx.shadowBlur=25;paintMarble(g.cx,g.cy-30*t,Math.max(15,35*g.s*t),b,false);ctx.shadowBlur=0;ctx.restore()
@@ -295,20 +379,18 @@ function draw(){if(frameW<2||frameH<2)return;background();ctx.save();if(shake>.2
 function loop(now){const elapsed=Math.min(.1,(now-last)/1000);last=now;
  if(state==='countdown'){const remaining=3-(now-countdownStart)/1000;if(remaining>0)showCount(String(Math.ceil(remaining)));else{state='racing';goUntil=now+650;showCount('GO!');sound('go');acc=0;updateUI()}}
  if(!paused&&activeState()){
-  if(state==='transition'){
-   transitionTime+=elapsed;race.time+=elapsed;
-   if(transitionTime>=3.3){startBowl(race);state='final';cameraMode=0;acc=0;particles=[];banner('FINAL STAGE','最後に落ちた玉が1位！',2100);sound('go');updateUI()}
-  }else{
-   // Final duel slows slightly, keeping simulation/clock honest rather than altering physics.
-   const duel=state==='final'&&race.balls.length-race.falls.length===2;
-   acc+=elapsed*(duel?.82:1);
-   while(acc>=DT){
-    acc-=DT;if(state==='racing'){const arrivals=stepRace(race);handleEvents('track');arrivals.forEach(arriveOne);if(race.arrivals.length===race.balls.length){transitionOverview=cameraMode===1;state='transition';transitionTime=0;transitionOrigin=null;banner('ALL TEAMS ARRIVED','決勝ステージへ',2300);acc=0;break}}
-    else if(state==='final'){const drops=stepBowl(race);handleEvents('bowl');drops.forEach(fallOne);const left=race.balls.length-race.falls.length;if(left===2&&!duelAnnounced){duelAnnounced=true;sound('duel');banner('FINAL DUEL','一騎打ち！',2000)}if(left===0){state='finishing';finishDelay=0;acc=0;break}}
-   }
-   if(state==='racing'){for(const b of race.balls){if(b.arrived)continue;b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift()}}
-   if(state==='final'){for(const b of race.balls){if(b.done)continue;b.spiralTrail.push({x:b.bx,y:b.by});if(b.spiralTrail.length>12)b.spiralTrail.shift()}}
+  if(state==='transition'){transitionTime+=elapsed;if(transitionTime>=2.55){state='final';cameraMode=0;updateUI()}}
+  // Track and bowl advance with one clock, including during the camera move.
+  const duel=state==='final'&&race.arrivals.length===race.balls.length&&race.balls.length-race.falls.length===2;
+  acc+=elapsed*(duel?.85:1);
+  while(acc>=DT){
+    acc-=DT;const {arrivals,drops}=stepGame(race);handleEvents();arrivals.forEach(arriveOne);drops.forEach(fallOne);
+    if(state==='racing'&&race.arrivals.length){transitionOverview=cameraMode===1;state='transition';transitionTime=0;transitionOrigin=null;updateUI()}
+    const left=race.balls.length-race.falls.length;
+    if(state==='final'&&left===2&&race.arrivals.length===race.balls.length&&!duelAnnounced){duelAnnounced=true;sound('duel');banner('FINAL DUEL','一騎打ち！',1900)}
+    if(left===0){state='finishing';finishDelay=0;acc=0;break}
   }
+  for(const b of race.balls){if(!b.arrived){b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift()}else if(!b.done){b.spiralTrail.push({x:b.bx,y:b.by,z:b.bz});if(b.spiralTrail.length>13)b.spiralTrail.shift()}}
  }
  if(state==='finishing'){finishDelay+=elapsed;if(finishDelay>2.6)showResults()}
  if(goUntil&&now>goUntil){$('countdown').hidden=true;goUntil=0}
