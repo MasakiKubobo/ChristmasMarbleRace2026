@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.4</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SOUND ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">✦</div><div><small>CHRISTMAS GAME JAM 2026</small><h1>MARBLE RACE <span style="font-size:10px;color:#ffce74;letter-spacing:.08em">V3.5</span></h1></div></div><div class="actions"><button id="soundBtn" class="secondary">🔊 SOUND ON</button><button id="settingsBtn" class="secondary">⚙ チーム設定</button><button id="fullBtn" class="secondary">⛶ 全画面</button></div></header>
 <main class="main">
 <section class="arena" id="arena" aria-label="ビー玉レースコース">
 <canvas id="canvas"></canvas>
@@ -38,7 +38,7 @@
 </div><div id="toast" class="toast" role="status" hidden></div>
 <script>
 'use strict';
-// v3.4: supplied round BGM, synchronized landing audio and final artwork.
+// v3.4: supplied round BGM and synchronized landing audio.
 // Self-contained game logic; bundled local assets load over HTTP.
 const W=760, FINISH=11770, R=15, DT=1/120, G=740, MAX=700, BR=330, HOLE=36, CUPY=FINISH+315, DEPTH=146, BOWL_G=1030;
 const TAU=Math.PI*2;
@@ -196,8 +196,6 @@ function stepGame(race,dt=DT){const arrivals=stepRace(race,dt),goals=stepBowl(ra
 if(typeof module!=='undefined'&&module.exports)module.exports={makeRace,stepRace,stepBowl,stepGame,COURSE,FINISH,W,DT,BR,HOLE,surfaceHeight,slope};
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
-// Supplied transparent final-round artwork. The physics and team icons are unchanged.
-const finalArtwork=new Image();finalArtwork.src='assets/spiral-background.webp';
 let names=Array.from({length:6},(_,i)=>`チーム ${i+1}`);
 try{const saved=JSON.parse(localStorage.getItem('marble-race-2026'));if(Array.isArray(saved)&&saved.length>=2&&saved.length<=24&&saved.every(n=>typeof n==='string'))names=saved.map(n=>n.slice(0,36))}catch{}
 // Team icons stay on this device. Downsampled data URLs fit in localStorage.
@@ -464,7 +462,7 @@ function drawCourse(t){
 function paintMarble(x,y,r,b,labels=true){ellipse(x+2,y+4,r+2,'#00101088');const grad=ctx.createRadialGradient(x-r*.34,y-r*.42,r*.06,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.27,b.color);grad.addColorStop(.72,b.color);grad.addColorStop(1,'#274041');ellipse(x,y,r,grad);ctx.strokeStyle=b.phase>0?'#ffefba':'#ffffff99';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.font=`900 ${Math.max(10,r*.95)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#081b1a';const img=iconImages[b.id];if(img&&img.complete&&img.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(x,y,r*.86,0,TAU);ctx.clip();ctx.drawImage(img,x-r*.86,y-r*.86,r*1.72,r*1.72);ctx.restore()}else ctx.fillText(b.id+1,x,y+1);if(labels){ctx.font='800 13px system-ui';ctx.textBaseline='middle';const txt=b.name.length>14?b.name.slice(0,13)+'…':b.name;const ww=ctx.measureText(txt).width+10;ctx.fillStyle='#071818db';ctx.beginPath();ctx.roundRect(x-ww/2,y-r-21,ww,18,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(txt,x,y-r-12)}}
 function drawTrackBall(b,overview){if(b.arrived)return;const {x,y}=b;if(y<camera-45||y>camera+viewY+45)return;let r=b.r;if(overview)r=Math.max(r,3.5/scale);else{for(let i=0;i<b.trail.length;i++){const p=b.trail[i];ellipse(p.x,p.y,r*(i+1)/b.trail.length*.72,b.color+Math.floor(18+i*4).toString(16).padStart(2,'0'))}if(b.boost>0){line(x-b.vx*.12,y-b.vy*.12,x,y,b.color+'a0',r*.9);line(x-b.vx*.05,y-b.vy*.05,x,y,'#ffffffb0',r*.35)}}paintMarble(x,y,r,b,!overview&&scale>.46)}
 function drawParticles(space){for(const p of particles){if(p.space!==space)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.life*4);ctx.fillStyle=p.c;ctx.globalAlpha=clamp(p.life*1.7,0,1);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);ctx.restore()}}
-function bowlGeometry(){return {cx:frameW/2,cy:frameH*.70,s:Math.max(.10,Math.min((frameW-86)/(BR*2.10),(frameH-130)/500,1.35))*.72*(1+(finalZoom-1)*.4),el:.76,yaw:-.16,focal:880}}
+function bowlGeometry(){return {cx:frameW/2,cy:frameH*.59,s:Math.max(.10,Math.min((frameW-86)/(BR*2.10),(frameH-130)/500,1.35))*finalZoom,el:.76,yaw:-.16,focal:880}}
 function project(g,x,y,z){
  const c=Math.cos(g.yaw),s=Math.sin(g.yaw),rx=x*c-y*s,ry=x*s+y*c,ce=Math.cos(g.el),se=Math.sin(g.el),depth=ry*ce-z*se;
  const f=g.focal/(g.focal+depth),k=f*g.s;
@@ -560,20 +558,12 @@ function drawLeaderBackdrop(){
  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const u=reduced?1:clamp((performance.now()-leaderPopAt)/650,0,1);
  const pop=u<.68?lerp(.52,1.09,1-Math.pow(1-u/.68,3)):lerp(1.09,1,smooth((u-.68)/.32));
- const size=Math.min(frameW*(finalView()?.51:.76),frameH*(finalView()?.48:.71))*pop, x=frameW*(finalView()?.81:.67),y=finalView()?frameH*.24:frameH*.45, r=size*.5;
+ const size=Math.min(frameW*.76,frameH*.71)*pop, x=frameW*.67,y=finalView()?frameH*.23:frameH*.45, r=size*.5;
  ctx.save();ctx.globalAlpha=(.46+.20*Math.sin(Math.PI*u))*lerp(.55,1,Math.min(1,u*4));ctx.shadowColor=b.color;ctx.shadowBlur=32;ellipse(x,y,r,b.color);ctx.shadowBlur=0;
  const img=iconImages[b.id];if(img&&img.complete&&img.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(x,y,r*.93,0,TAU);ctx.clip();ctx.drawImage(img,x-r*.93,y-r*.93,r*1.86,r*1.86);ctx.restore()}else{ctx.fillStyle='#091e20';ctx.font=`1000 ${Math.max(10,r*1.25)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.id+1,x,y)}
  ctx.strokeStyle=b.color;ctx.lineWidth=Math.max(2,r*.025);ctx.beginPath();ctx.arc(x,y,r*1.055,0,TAU);ctx.stroke();ctx.restore()
 }
-function drawFinalArtwork(){
- if(!finalView()||!finalArtwork.complete||!finalArtwork.naturalWidth)return;
- const f=state==='transition'?smooth(clamp(transitionTime/1.2,0,1)):1;
- const ratio=finalArtwork.naturalWidth/finalArtwork.naturalHeight;
- const w=Math.min(frameW*.82,frameH*.52*ratio),h=w/ratio;
- const x=frameW*.39-w/2,y=Math.max(0,frameH*.045);
- ctx.save();ctx.globalAlpha=.78*f;ctx.drawImage(finalArtwork,x,y,w,h);ctx.restore();
-}
-function background(){ctx.clearRect(0,0,frameW,frameH);const bg=ctx.createLinearGradient(0,0,frameW,frameH);bg.addColorStop(0,'#0b292b');bg.addColorStop(1,'#061415');ctx.fillStyle=bg;ctx.fillRect(0,0,frameW,frameH);drawFinalArtwork();drawLeaderBackdrop()}
+function background(){ctx.clearRect(0,0,frameW,frameH);const bg=ctx.createLinearGradient(0,0,frameW,frameH);bg.addColorStop(0,'#0b292b');bg.addColorStop(1,'#061415');ctx.fillStyle=bg;ctx.fillRect(0,0,frameW,frameH);drawLeaderBackdrop()}
 function drawTrack(includeBowl=true,updateCamera=true,alpha=1){
  const overview=(cameraMode===1&&state==='racing')||(state==='transition'&&transitionOverview);scale=overview?Math.min(frameW/(W+110),frameH/(FINISH+620)):Math.min(frameW/(W+100),1.12);viewY=frameH/scale;ox=(frameW-W*scale)/2;
  const active=race.balls.filter(b=>!b.arrived),target=state==='transition'?CUPY:active.length?(cameraMode===2?Math.min(...active.map(b=>b.y)):Math.max(...active.map(b=>b.y))):CUPY;
